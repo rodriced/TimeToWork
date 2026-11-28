@@ -25,10 +25,10 @@ Dans les réglages, je saisis mon objectif hebdomadaire et mon nombre de jours t
 
 J'ouvre un jour passé, je vois ses périodes et je peux en ajouter, en modifier ou en supprimer. Le total du jour et le solde se mettent à jour.
 
-- [ ] Étant donné un jour où j'ai oublié d'arrêter, quand je corrige l'heure de fin, alors la durée, le total du jour et le solde de la semaine sont recalculés.
-- [ ] Étant donné un jour sans période, quand j'ajoute une période de 9:00 à 12:30, alors elle est enregistrée et le jour affiche 3:30.
-- [ ] Étant donné une période, quand je la supprime, alors elle disparaît et les totaux sont recalculés.
-- [ ] Étant donné une saisie avec une fin avant le début, ou qui chevauche une autre période, quand je valide, alors elle est refusée avec un message.
+- [x] Étant donné un jour où j'ai oublié d'arrêter, quand je corrige l'heure de fin, alors la durée, le total du jour et le solde de la semaine sont recalculés.
+- [x] Étant donné un jour sans période, quand j'ajoute une période de 9:00 à 12:30, alors elle est enregistrée et le jour affiche 3:30.
+- [x] Étant donné une période, quand je la supprime, alors elle disparaît et les totaux sont recalculés.
+- [x] Étant donné une saisie avec une fin avant le début, ou qui chevauche une autre période, quand je valide, alors elle est refusée avec un message.
 
 ## Lot 4 · Planifier mes demi-journées dans le calendrier
 

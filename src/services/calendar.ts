@@ -27,6 +27,20 @@ export function dayKeyBounds(key: DayKey): TimeRange {
   return [start.getTime(), end.getTime()]
 }
 
+/** Instant of a local `HH:MM` time on the day. */
+export function instantAt(key: DayKey, time: string): number {
+  const [hours, minutes] = time.split(':').map(Number) as [number, number]
+  const date = toDate(key)
+  date.setHours(hours, minutes, 0, 0)
+  return date.getTime()
+}
+
+/** Local `HH:MM` of an instant. */
+export function timeOf(instant: number): string {
+  const date = new Date(instant)
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
 export function addDays(key: DayKey, days: number): DayKey {
   const date = toDate(key)
   date.setDate(date.getDate() + days)

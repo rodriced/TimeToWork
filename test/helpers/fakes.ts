@@ -40,7 +40,12 @@ export function createInMemoryWorkPeriodRepository(
   initial: Omit<WorkPeriod, 'id'>[] = [],
 ): WorkPeriodRepository & { all(): WorkPeriod[] } {
   let nextId = 1
-  const periods: WorkPeriod[] = initial.map((p) => ({ ...p, id: nextId++ }))
+  let periods: WorkPeriod[] = initial.map((p) => ({ ...p, id: nextId++ }))
+  const find = (id: number) => {
+    const period = periods.find((p) => p.id === id)
+    if (!period) throw new Error(`Unknown period ${id}`)
+    return period
+  }
 
   return {
     all: () => periods.map((p) => ({ ...p })),
@@ -48,9 +53,14 @@ export function createInMemoryWorkPeriodRepository(
       const running = periods.find((p) => p.endedAt === null)
       return running && { ...running }
     },
+    getById: async (id) => {
+      const period = periods.find((p) => p.id === id)
+      return period && { ...period }
+    },
     getOverlapping: async (from, to) =>
       periods
         .filter((p) => p.startedAt < to && (p.endedAt === null || p.endedAt > from))
+        .sort((a, b) => a.startedAt - b.startedAt)
         .map((p) => ({ ...p })),
     start: async (startedAt) => {
       const period = { id: nextId++, startedAt, endedAt: null }
@@ -58,10 +68,21 @@ export function createInMemoryWorkPeriodRepository(
       return { ...period }
     },
     stop: async (id, endedAt) => {
-      const period = periods.find((p) => p.id === id)
-      if (!period) throw new Error(`Unknown period ${id}`)
+      const period = find(id)
       period.endedAt = endedAt
       return { ...period }
+    },
+    add: async (input) => {
+      const period = { ...input, id: nextId++ }
+      periods.push(period)
+      return { ...period }
+    },
+    update: async (input) => {
+      Object.assign(find(input.id), input)
+      return { ...input }
+    },
+    remove: async (id) => {
+      periods = periods.filter((p) => p.id !== id)
     },
   }
 }

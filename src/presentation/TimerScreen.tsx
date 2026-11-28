@@ -8,9 +8,11 @@ type Props = {
   timer: WorkTimerService
   /** Counter refresh interval. */
   tickMs?: number
+  /** Called after a period was started or stopped. */
+  onChange?: () => void
 }
 
-export function TimerScreen({ timer, tickMs = 1000 }: Props) {
+export function TimerScreen({ timer, tickMs = 1000, onChange }: Props) {
   const [today, setToday] = useState<TodaySummary | null>(null)
   const [now, setNow] = useState(() => timer.now())
   const [busy, setBusy] = useState(false)
@@ -46,6 +48,7 @@ export function TimerScreen({ timer, tickMs = 1000 }: Props) {
     try {
       await (running ? timer.stop() : timer.start())
       await refresh()
+      onChange?.()
     } finally {
       setBusy(false)
     }

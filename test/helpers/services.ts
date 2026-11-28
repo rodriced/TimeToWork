@@ -2,6 +2,7 @@ import type { AppServices } from '@/presentation/AppShell'
 import { createBalanceService } from '@/services/balanceService'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
+import { createPeriodService } from '@/services/periodService'
 import { createSettingsService } from '@/services/settingsService'
 import { createWorkTimerService } from '@/services/workTimerService'
 import {
@@ -22,6 +23,7 @@ export function createTestServices(
     timer: createWorkTimerService(periodRepo, clock),
     balance: createBalanceService(periodRepo, settingsRepo, clock),
     settings: createSettingsService(settingsRepo),
+    periods: createPeriodService(periodRepo, clock),
   }
   return { clock, periodRepo, settingsRepo, services }
 }
