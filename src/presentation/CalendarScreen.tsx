@@ -65,6 +65,7 @@ export function CalendarScreen({ halfDays }: Props) {
             {calendar.weeks.flat().map((day) => {
               const inMonth = day.startsWith(month)
               const name = formatShortDay(day)
+              const holiday = calendar.holidays.find((h) => h.day === day)
               return (
                 <Button
                   key={day}
@@ -76,7 +77,16 @@ export function CalendarScreen({ halfDays }: Props) {
                     !inMonth && 'opacity-40',
                   )}
                 >
-                  <span className="text-xs tabular-nums">{Number(day.slice(8))}</span>
+                  <span className="flex items-center gap-1 text-xs tabular-nums">
+                    {Number(day.slice(8))}
+                    {holiday && (
+                      <span
+                        aria-label={`Férié : ${holiday.name}`}
+                        title={holiday.name}
+                        className="size-1.5 rounded-full bg-day-holiday"
+                      />
+                    )}
+                  </span>
                   {HALVES.map(({ half, label }) => {
                     const entry = entryOf(day, half)
                     const type = entry && dayType(entry.type)
@@ -102,6 +112,10 @@ export function CalendarScreen({ halfDays }: Props) {
             {label}
           </li>
         ))}
+        <li className="flex items-center gap-1.5 text-xs">
+          <span className="size-2.5 rounded-full bg-day-holiday" aria-hidden />
+          Férié
+        </li>
       </ul>
 
       {selected && (

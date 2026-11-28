@@ -26,13 +26,17 @@ describe('SettingsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await screen.findByText('Réglages enregistrés')
-    expect(await settingsRepo.get()).toEqual({ weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4] })
+    expect(await settingsRepo.get()).toEqual({
+      weeklyGoalMs: 39 * HOUR,
+      workDays: [1, 2, 3, 4],
+      holidayZone: 'metropole',
+    })
     expect(screen.getByLabelText('Objectif jour').textContent).toBe('9:45')
   })
 
   it('shows the saved settings when reopened (criterion 4)', async () => {
     const { services } = createTestServices(at(9), {
-      settings: { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4] },
+      settings: { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4], holidayZone: 'metropole' },
     })
     render(<SettingsScreen settings={services.settings} />)
 

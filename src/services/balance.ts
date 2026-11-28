@@ -7,6 +7,8 @@ import { completedTotal } from '@/services/workTime'
 /** What, besides worked time, changes a day balance. */
 export type BalanceExtras = {
   halfDays?: readonly HalfDayEntry[]
+  /** Public holidays (day keys). */
+  holidays?: readonly DayKey[]
 }
 
 export function dayGoalMs(settings: Settings): number {
@@ -26,9 +28,14 @@ export function workedMs(day: DayKey, periods: readonly WorkPeriod[]): number {
   return completedTotal(periods, dayKeyBounds(day))
 }
 
-/** Time credited by absences: the half-day goal per absent half, on worked days only. */
+/**
+ * Time credited on worked days only: the full day goal on a public holiday,
+ * otherwise the half-day goal per absent half.
+ */
 export function creditMs(day: DayKey, settings: Settings, extras: BalanceExtras = {}): number {
-  if (dueMs(day, settings) === 0) return 0
+  const due = dueMs(day, settings)
+  if (due === 0) return 0
+  if (extras.holidays?.includes(day)) return due
   const absentHalves = (extras.halfDays ?? []).filter(
     (entry) => entry.day === day && ABSENCE_TYPES.includes(entry.type),
   ).length

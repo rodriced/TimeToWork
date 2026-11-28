@@ -42,4 +42,18 @@ describe('balance · half-day credits', () => {
       creditMs(saturday, settings, { halfDays: [{ day: saturday, half: 'am', type: 'leave' }] }),
     ).toBe(0)
   })
+
+  it('counts a weekday public holiday as 7 h (lot 5, criterion 3)', () => {
+    const christmas = '2026-12-25' // Friday
+    expect(creditMs(christmas, settings, { holidays: [christmas] })).toBe(7 * HOUR)
+    expect(dayBalance(christmas, [], settings, { holidays: [christmas] })).toBe(0)
+  })
+
+  it('does not count a holiday on a non-worked day, nor twice with an absence', () => {
+    const saturday = '2026-12-26'
+    expect(creditMs(saturday, settings, { holidays: [saturday] })).toBe(0)
+    const christmas = '2026-12-25'
+    const halfDays: HalfDayEntry[] = [{ day: christmas, half: 'am', type: 'leave' }]
+    expect(creditMs(christmas, settings, { holidays: [christmas], halfDays })).toBe(7 * HOUR)
+  })
 })

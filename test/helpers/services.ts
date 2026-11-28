@@ -1,6 +1,7 @@
 import type { AppServices } from '@/presentation/AppShell'
 import { createBalanceService } from '@/services/balanceService'
 import { createHalfDayService } from '@/services/halfDayService'
+import { createHolidayService } from '@/services/holidayService'
 import type { HalfDayEntry } from '@/services/models/halfDay'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
@@ -13,6 +14,7 @@ import {
   createInMemorySettingsRepository,
   createInMemoryWorkPeriodRepository,
 } from './fakes'
+import { createFakeHolidayRepository } from './holidays'
 
 /** Real services wired on in-memory fakes, for presentation tests. */
 export function createTestServices(
@@ -27,12 +29,13 @@ export function createTestServices(
   const periodRepo = createInMemoryWorkPeriodRepository(periods)
   const settingsRepo = createInMemorySettingsRepository(settings)
   const halfDayRepo = createInMemoryHalfDayRepository(halfDays)
+  const holidays = createHolidayService(createFakeHolidayRepository(), settingsRepo)
   const services: AppServices = {
     timer: createWorkTimerService(periodRepo, clock),
-    balance: createBalanceService(periodRepo, settingsRepo, halfDayRepo, clock),
+    balance: createBalanceService(periodRepo, settingsRepo, halfDayRepo, holidays, clock),
     settings: createSettingsService(settingsRepo),
     periods: createPeriodService(periodRepo, clock),
-    halfDays: createHalfDayService(halfDayRepo, clock),
+    halfDays: createHalfDayService(halfDayRepo, holidays, clock),
   }
   return { clock, periodRepo, settingsRepo, halfDayRepo, services }
 }

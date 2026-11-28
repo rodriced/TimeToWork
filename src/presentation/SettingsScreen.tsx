@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Settings, SettingsService, Weekday } from '@/services'
+import type { HolidayZone, Settings, SettingsService, Weekday } from '@/services'
 import { dayGoalMs, formatDuration, halfDayGoalMs, SettingsError } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
@@ -22,11 +22,17 @@ const WEEK: { day: Weekday; short: string; name: string }[] = [
 const toHoursText = (ms: number) => String(Math.round((ms / HOUR) * 100) / 100).replace('.', ',')
 const parseHours = (text: string) => Number(text.trim().replace(',', '.')) * HOUR
 
+const ZONES: { zone: HolidayZone; label: string }[] = [
+  { zone: 'metropole', label: 'France métropolitaine' },
+  { zone: 'alsace-moselle', label: 'Alsace-Moselle' },
+]
+
 type Status = { kind: 'saved' } | { kind: 'error'; message: string } | null
 
 export function SettingsScreen({ settings }: { settings: SettingsService }) {
   const [goalText, setGoalText] = useState<string | null>(null)
   const [workDays, setWorkDays] = useState<Weekday[]>([])
+  const [holidayZone, setHolidayZone] = useState<HolidayZone>('metropole')
   const [status, setStatus] = useState<Status>(null)
 
   useEffect(() => {
@@ -35,6 +41,7 @@ export function SettingsScreen({ settings }: { settings: SettingsService }) {
       if (cancelled) return
       setGoalText(toHoursText(saved.weeklyGoalMs))
       setWorkDays(saved.workDays)
+      setHolidayZone(saved.holidayZone)
     })
     return () => {
       cancelled = true
@@ -43,7 +50,7 @@ export function SettingsScreen({ settings }: { settings: SettingsService }) {
 
   if (goalText === null) return null
 
-  const draft: Settings = { weeklyGoalMs: parseHours(goalText), workDays }
+  const draft: Settings = { weeklyGoalMs: parseHours(goalText), workDays, holidayZone }
   const draftIsValid = Number.isFinite(draft.weeklyGoalMs) && draft.weeklyGoalMs > 0
 
   function toggleDay(day: Weekday) {
@@ -97,6 +104,25 @@ export function SettingsScreen({ settings }: { settings: SettingsService }) {
                   onClick={() => toggleDay(day)}
                 >
                   {short}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">Jours fériés</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {ZONES.map(({ zone, label }) => (
+                <Button
+                  key={zone}
+                  aria-pressed={holidayZone === zone}
+                  variant={holidayZone === zone ? 'default' : 'outline'}
+                  onClick={() => {
+                    setStatus(null)
+                    setHolidayZone(zone)
+                  }}
+                >
+                  {label}
                 </Button>
               ))}
             </div>

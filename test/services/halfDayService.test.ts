@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { monthGrid } from '@/services/calendar'
 import { createHalfDayService } from '@/services/halfDayService'
-import { at, createFakeClock, createInMemoryHalfDayRepository } from '../helpers/fakes'
+import { createHolidayService } from '@/services/holidayService'
+import {
+  at,
+  createFakeClock,
+  createInMemoryHalfDayRepository,
+  createInMemorySettingsRepository,
+} from '../helpers/fakes'
+import { createFakeHolidayRepository } from '../helpers/holidays'
 
 function setup() {
   const repo = createInMemoryHalfDayRepository()
-  return { repo, service: createHalfDayService(repo, createFakeClock(at(10))) }
+  const holidays = createHolidayService(
+    createFakeHolidayRepository(),
+    createInMemorySettingsRepository(),
+  )
+  return { repo, service: createHalfDayService(repo, holidays, createFakeClock(at(10))) }
 }
 
 describe('HalfDayService', () => {
@@ -20,6 +31,7 @@ describe('HalfDayService', () => {
 
     const month = await service.getMonth('2026-12')
     expect(month.entries).toEqual([{ day: '2026-12-18', half: 'pm', type: 'rtt' }])
+    expect(month.holidays).toEqual([{ day: '2026-12-25', name: 'Jour de Noël' }])
   })
 
   it('replaces then clears a half-day', async () => {

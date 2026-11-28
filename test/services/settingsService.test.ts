@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS } from '@/services/models/settings'
+import { DEFAULT_SETTINGS, type Settings } from '@/services/models/settings'
 import { createSettingsService, SettingsError } from '@/services/settingsService'
 import { createInMemorySettingsRepository, HOUR } from '../helpers/fakes'
 
@@ -11,7 +11,11 @@ describe('SettingsService', () => {
 
   it('saves and returns the settings (criterion 4)', async () => {
     const service = createSettingsService(createInMemorySettingsRepository())
-    const settings = { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4] as const }
+    const settings = {
+      weeklyGoalMs: 39 * HOUR,
+      workDays: [1, 2, 3, 4] as const,
+      holidayZone: 'alsace-moselle' as const,
+    }
 
     await service.save({ ...settings, workDays: [4, 1, 3, 2] })
 
@@ -31,5 +35,11 @@ describe('SettingsService', () => {
   it('rejects settings without any worked day', async () => {
     const service = createSettingsService(createInMemorySettingsRepository())
     await expect(service.save({ ...DEFAULT_SETTINGS, workDays: [] })).rejects.toThrow(SettingsError)
+  })
+
+  it('fills the holiday zone of settings saved before lot 5', async () => {
+    const legacy = { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4, 5] } as unknown as Settings
+    const service = createSettingsService(createInMemorySettingsRepository(legacy))
+    expect((await service.get()).holidayZone).toBe('metropole')
   })
 })

@@ -1,5 +1,6 @@
 // Composition root: wires data implementations into services.
 // The presentation layer imports services from here only.
+import { createApiHolidayRepository } from '@/data/apiHolidayRepository'
 import { db } from '@/data/db'
 import { createDexieHalfDayRepository } from '@/data/dexieHalfDayRepository'
 import { createDexieSettingsRepository } from '@/data/dexieSettingsRepository'
@@ -7,6 +8,7 @@ import { createDexieWorkPeriodRepository } from '@/data/dexieWorkPeriodRepositor
 import { systemClock } from '@/data/systemClock'
 import { createBalanceService } from '@/services/balanceService'
 import { createHalfDayService } from '@/services/halfDayService'
+import { createHolidayService } from '@/services/holidayService'
 import { createPeriodService } from '@/services/periodService'
 import { createSettingsService } from '@/services/settingsService'
 import { createWorkTimerService } from '@/services/workTimerService'
@@ -18,6 +20,7 @@ export type { SettingsService } from '@/services/settingsService'
 export type { DayPeriods, PeriodInput, PeriodService } from '@/services/periodService'
 export type { DayKey, MonthKey } from '@/services/calendar'
 export type { Half, HalfDayEntry, HalfDayType } from '@/services/models/halfDay'
+export type { Holiday, HolidayZone } from '@/services/models/holiday'
 export type { HalfDayService, MonthCalendar } from '@/services/halfDayService'
 export type { TodaySummary, WorkTimerService } from '@/services/workTimerService'
 export { dayGoalMs, halfDayGoalMs } from '@/services/balance'
@@ -29,11 +32,12 @@ export { formatClock, formatDuration, formatSignedDuration } from '@/services/wo
 const workPeriods = createDexieWorkPeriodRepository(db)
 const settings = createDexieSettingsRepository(db)
 const halfDays = createDexieHalfDayRepository(db)
+const holidays = createHolidayService(createApiHolidayRepository(db), settings)
 
 export const services = {
   timer: createWorkTimerService(workPeriods, systemClock),
-  balance: createBalanceService(workPeriods, settings, halfDays, systemClock),
+  balance: createBalanceService(workPeriods, settings, halfDays, holidays, systemClock),
   settings: createSettingsService(settings),
   periods: createPeriodService(workPeriods, systemClock),
-  halfDays: createHalfDayService(halfDays, systemClock),
+  halfDays: createHalfDayService(halfDays, holidays, systemClock),
 }

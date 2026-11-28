@@ -17,7 +17,11 @@ describe('DexieSettingsRepository', () => {
 
   it('keeps the settings after reopening the database (criterion 4)', async () => {
     const first = createDb(DB_NAME)
-    const settings = { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4] as const }
+    const settings = {
+      weeklyGoalMs: 39 * HOUR,
+      workDays: [1, 2, 3, 4] as const,
+      holidayZone: 'alsace-moselle' as const,
+    }
     await createDexieSettingsRepository(first).save({ ...settings, workDays: [1, 2, 3, 4] })
     first.close()
 

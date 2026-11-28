@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createBalanceService } from '@/services/balanceService'
+import { createHolidayService } from '@/services/holidayService'
 import type { HalfDayEntry } from '@/services/models/halfDay'
 import { DEFAULT_SETTINGS } from '@/services/models/settings'
 import {
@@ -11,6 +12,7 @@ import {
   HOUR,
   MINUTE,
 } from '../helpers/fakes'
+import { createFakeHolidayRepository } from '../helpers/holidays'
 
 /** Mon 30 Nov → Fri 4 Dec 2026: 8 h then 7 h per day = 36 h. */
 const week36 = [8, 7, 7, 7, 7].map((hours, i) => ({
@@ -22,7 +24,8 @@ function setup(now: number, weeklyGoalMs = 35 * HOUR, halfDays: HalfDayEntry[] =
   const settings = createInMemorySettingsRepository({ ...DEFAULT_SETTINGS, weeklyGoalMs })
   const periods = createInMemoryWorkPeriodRepository(week36)
   const halfDayRepo = createInMemoryHalfDayRepository(halfDays)
-  return createBalanceService(periods, settings, halfDayRepo, createFakeClock(now))
+  const holidays = createHolidayService(createFakeHolidayRepository(), settings)
+  return createBalanceService(periods, settings, halfDayRepo, holidays, createFakeClock(now))
 }
 
 describe('BalanceService', () => {
@@ -52,5 +55,11 @@ describe('BalanceService', () => {
     ]
     const week = await setup(at(10, 0, 0, 35), 35 * HOUR, leave).getWeek()
     expect(week.balanceMs).toBe(8 * HOUR)
+  })
+
+  it('credits Christmas in the week balance (lot 5, criterion 3)', async () => {
+    // Saturday 26 Dec, nothing worked Mon 21 → Thu 24, Fri 25 is a holiday: −28 h.
+    const week = await setup(at(10, 0, 0, 56)).getWeek()
+    expect(week.balanceMs).toBe(-28 * HOUR)
   })
 })

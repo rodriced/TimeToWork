@@ -43,10 +43,10 @@ J'ouvre la vue mois et j'attribue un type à une demi-journée, passée ou futur
 
 Je choisis ma zone (France métropolitaine ou Alsace-Moselle). Les jours fériés sont récupérés depuis l'API officielle, apparaissent dans le calendrier et comptent comme absences.
 
-- [ ] Étant donné la zone métropole, quand j'ouvre le mois de mai, alors le 1er, le 8 et l'Ascension sont marqués fériés.
-- [ ] Étant donné la zone Alsace-Moselle, quand j'ouvre avril et décembre, alors le Vendredi saint et le 26 décembre sont aussi marqués fériés.
-- [ ] Étant donné un jour férié en semaine, quand je consulte le solde de la semaine, alors il compte pour 7 h.
-- [ ] Étant donné des fériés déjà récupérés, quand j'ouvre le calendrier hors connexion, alors ils restent affichés.
+- [x] Étant donné la zone métropole, quand j'ouvre le mois de mai, alors le 1er, le 8 et l'Ascension sont marqués fériés.
+- [x] Étant donné la zone Alsace-Moselle, quand j'ouvre avril et décembre, alors le Vendredi saint et le 26 décembre sont aussi marqués fériés.
+- [x] Étant donné un jour férié en semaine, quand je consulte le solde de la semaine, alors il compte pour 7 h.
+- [x] Étant donné des fériés déjà récupérés, quand j'ouvre le calendrier hors connexion, alors ils restent affichés.
 
 ## Lot 6 · Suivre mon solde du mois et mon compteur d'heures sup
 
