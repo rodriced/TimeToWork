@@ -6,11 +6,11 @@ Chaque lot est un parcours utilisateur de bout en bout : écran → règles mét
 
 J'ouvre l'app et j'appuie sur « Démarrer ». Un compteur tourne. J'appuie sur « Arrêter » et la période est enregistrée ; je vois le total travaillé aujourd'hui.
 
-- [ ] Étant donné aucune période en cours, quand j'appuie sur « Démarrer », alors une période démarre à l'heure actuelle et le compteur tourne.
-- [ ] Étant donné une période en cours, quand j'appuie sur « Arrêter », alors la période est close et sa durée s'ajoute au total du jour.
-- [ ] Étant donné une période en cours, quand je ferme puis rouvre l'app, alors la période est toujours en cours avec la bonne durée écoulée.
-- [ ] Étant donné deux périodes terminées aujourd'hui (2 h et 1 h 30), quand j'ouvre l'app, alors le total du jour affiche 3:30.
-- [ ] Étant donné une période en cours, quand je regarde l'écran, alors « Démarrer » n'est pas proposé (une seule période en cours à la fois).
+- [x] Étant donné aucune période en cours, quand j'appuie sur « Démarrer », alors une période démarre à l'heure actuelle et le compteur tourne.
+- [x] Étant donné une période en cours, quand j'appuie sur « Arrêter », alors la période est close et sa durée s'ajoute au total du jour.
+- [x] Étant donné une période en cours, quand je ferme puis rouvre l'app, alors la période est toujours en cours avec la bonne durée écoulée.
+- [x] Étant donné deux périodes terminées aujourd'hui (2 h et 1 h 30), quand j'ouvre l'app, alors le total du jour affiche 3:30.
+- [x] Étant donné une période en cours, quand je regarde l'écran, alors « Démarrer » n'est pas proposé (une seule période en cours à la fois).
 
 ## Lot 2 · Régler mon objectif et voir mon solde de la semaine
 
