@@ -6,6 +6,7 @@ import type {
   PeriodService,
   SettingsService,
   WorkTimerService,
+  WorkplaceService,
 } from '@/services'
 import { BalanceScreen } from '@/presentation/BalanceScreen'
 import { BottomNav, type NavItem } from '@/presentation/BottomNav'
@@ -19,6 +20,7 @@ export type AppServices = {
   settings: SettingsService
   periods: PeriodService
   halfDays: HalfDayService
+  workplace: WorkplaceService
 }
 
 type Tab = 'today' | 'calendar' | 'balance' | 'settings'
@@ -39,7 +41,9 @@ export function AppShell({ services }: { services: AppServices }) {
         {tab === 'today' && <TodayScreen services={services} />}
         {tab === 'calendar' && <CalendarScreen halfDays={services.halfDays} />}
         {tab === 'balance' && <BalanceScreen balance={services.balance} />}
-        {tab === 'settings' && <SettingsScreen settings={services.settings} />}
+        {tab === 'settings' && (
+          <SettingsScreen settings={services.settings} workplace={services.workplace} />
+        )}
       </main>
       <BottomNav items={NAV} current={tab} onSelect={setTab} />
     </div>

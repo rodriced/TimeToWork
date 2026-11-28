@@ -3,9 +3,13 @@ import type { HalfDayEntry } from '@/services/models/halfDay'
 import type { Holiday, HolidayZone } from '@/services/models/holiday'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
+import type { Workplace } from '@/services/models/workplace'
 
 /** Single settings row, stored under a fixed id. */
 export type SettingsRow = Settings & { id: 'app' }
+
+/** Single workplace row, stored under a fixed id. */
+export type WorkplaceRow = Workplace & { id: 'workplace' }
 
 /** Holidays of one zone and year, as fetched from the official API. */
 export type HolidayYearRow = {
@@ -20,6 +24,7 @@ export type AppDb = Dexie & {
   settings: EntityTable<SettingsRow, 'id'>
   halfDays: Dexie.Table<HalfDayEntry, [string, string]>
   holidayYears: Dexie.Table<HolidayYearRow, [HolidayZone, number]>
+  workplace: EntityTable<WorkplaceRow, 'id'>
 }
 
 // Never edit an existing version(n): add version(n + 1) with an upgrade() if needed.
@@ -40,6 +45,9 @@ export function createDb(name = 'timetowork'): AppDb {
   })
   db.version(5).stores({
     holidayYears: '[zone+year]',
+  })
+  db.version(6).stores({
+    workplace: 'id',
   })
   return db
 }

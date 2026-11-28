@@ -1,10 +1,13 @@
 // Composition root: wires data implementations into services.
 // The presentation layer imports services from here only.
 import { createApiHolidayRepository } from '@/data/apiHolidayRepository'
+import { browserLocation } from '@/data/browserLocation'
 import { db } from '@/data/db'
 import { createDexieHalfDayRepository } from '@/data/dexieHalfDayRepository'
 import { createDexieSettingsRepository } from '@/data/dexieSettingsRepository'
 import { createDexieWorkPeriodRepository } from '@/data/dexieWorkPeriodRepository'
+import { createDexieWorkplaceRepository } from '@/data/dexieWorkplaceRepository'
+import { createGeoplateformeGeocoder } from '@/data/geoplateformeGeocoder'
 import { systemClock } from '@/data/systemClock'
 import { createBalanceService } from '@/services/balanceService'
 import { createHalfDayService } from '@/services/halfDayService'
@@ -12,6 +15,7 @@ import { createHolidayService } from '@/services/holidayService'
 import { createPeriodService } from '@/services/periodService'
 import { createSettingsService } from '@/services/settingsService'
 import { createWorkTimerService } from '@/services/workTimerService'
+import { createWorkplaceService } from '@/services/workplaceService'
 
 export type { Settings, Weekday } from '@/services/models/settings'
 export type { WorkPeriod } from '@/services/models/workPeriod'
@@ -21,11 +25,14 @@ export type { DayPeriods, PeriodInput, PeriodService } from '@/services/periodSe
 export type { DayKey, MonthKey } from '@/services/calendar'
 export type { Half, HalfDayEntry, HalfDayType } from '@/services/models/halfDay'
 export type { Holiday, HolidayZone } from '@/services/models/holiday'
+export type { Coordinates, Workplace } from '@/services/models/workplace'
+export type { WorkplaceService } from '@/services/workplaceService'
 export type { HalfDayService, MonthCalendar } from '@/services/halfDayService'
 export type { TodaySummary, WorkTimerService } from '@/services/workTimerService'
 export { dayGoalMs, halfDayGoalMs } from '@/services/balance'
 export { SettingsError } from '@/services/settingsService'
 export { PeriodError } from '@/services/periodService'
+export { formatCoordinates, WorkplaceError } from '@/services/workplaceService'
 export { addDays, addMonths, instantAt, timeOf, toDayKey } from '@/services/calendar'
 export { formatClock, formatDuration, formatSignedDuration } from '@/services/workTime'
 
@@ -40,4 +47,9 @@ export const services = {
   settings: createSettingsService(settings),
   periods: createPeriodService(workPeriods, systemClock),
   halfDays: createHalfDayService(halfDays, holidays, systemClock),
+  workplace: createWorkplaceService(
+    createDexieWorkplaceRepository(db),
+    createGeoplateformeGeocoder(),
+    browserLocation,
+  ),
 }

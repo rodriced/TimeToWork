@@ -60,10 +60,10 @@ L'écran solde affiche le solde de chaque semaine, le cumul du mois et le compte
 
 Dans les réglages, je définis mon lieu de travail par une adresse, ma position actuelle ou des coordonnées GPS, et un rayon. Il est enregistré pour le démarrage auto.
 
-- [ ] Étant donné ma position actuelle, quand je choisis « Utiliser ma position », alors ses coordonnées sont enregistrées comme lieu de travail.
-- [ ] Étant donné une adresse saisie, quand je valide, alors elle est convertie en coordonnées et enregistrée.
-- [ ] Étant donné un rayon négatif ou nul, quand je valide, alors la saisie est refusée.
-- [ ] Étant donné un lieu enregistré, quand je ferme puis rouvre l'app, alors il est toujours là.
+- [x] Étant donné ma position actuelle, quand je choisis « Utiliser ma position », alors ses coordonnées sont enregistrées comme lieu de travail.
+- [x] Étant donné une adresse saisie, quand je valide, alors elle est convertie en coordonnées et enregistrée.
+- [x] Étant donné un rayon négatif ou nul, quand je valide, alors la saisie est refusée.
+- [x] Étant donné un lieu enregistré, quand je ferme puis rouvre l'app, alors il est toujours là.
 
 ## Lot 8 · Démarrer automatiquement en arrivant au travail
 

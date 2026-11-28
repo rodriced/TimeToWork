@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import type { HolidayZone, Settings, SettingsService, Weekday } from '@/services'
+import type { HolidayZone, Settings, SettingsService, Weekday, WorkplaceService } from '@/services'
 import { dayGoalMs, formatDuration, halfDayGoalMs, SettingsError } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
 import { Input } from '@/presentation/components/ui/input'
 import { Label } from '@/presentation/components/ui/label'
 import { ThemeSetting } from '@/presentation/ThemeSetting'
+import { WorkplaceSetting } from '@/presentation/WorkplaceSetting'
 
 const HOUR = 60 * 60 * 1000
 
@@ -29,7 +30,9 @@ const ZONES: { zone: HolidayZone; label: string }[] = [
 
 type Status = { kind: 'saved' } | { kind: 'error'; message: string } | null
 
-export function SettingsScreen({ settings }: { settings: SettingsService }) {
+type Props = { settings: SettingsService; workplace?: WorkplaceService }
+
+export function SettingsScreen({ settings, workplace }: Props) {
   const [goalText, setGoalText] = useState<string | null>(null)
   const [workDays, setWorkDays] = useState<Weekday[]>([])
   const [holidayZone, setHolidayZone] = useState<HolidayZone>('metropole')
@@ -156,6 +159,8 @@ export function SettingsScreen({ settings }: { settings: SettingsService }) {
           )}
         </CardContent>
       </Card>
+
+      {workplace && <WorkplaceSetting workplace={workplace} />}
 
       <ThemeSetting />
     </>

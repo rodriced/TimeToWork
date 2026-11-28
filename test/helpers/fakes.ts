@@ -1,10 +1,16 @@
 import type { Half, HalfDayEntry } from '@/services/models/halfDay'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
+import type { Coordinates, Workplace } from '@/services/models/workplace'
 import type { Clock } from '@/services/ports/clock'
 import type { HalfDayRepository } from '@/services/ports/halfDayRepository'
 import type { SettingsRepository } from '@/services/ports/settingsRepository'
 import type { WorkPeriodRepository } from '@/services/ports/workPeriodRepository'
+import type {
+  Geocoder,
+  LocationProvider,
+  WorkplaceRepository,
+} from '@/services/ports/workplacePorts'
 
 /** 30 Nov 2026 (a Monday), local time. `day` overflows into December: 31 = 1 Dec, 35 = 5 Dec. */
 export function at(hours: number, minutes = 0, seconds = 0, day = 30): number {
@@ -111,6 +117,37 @@ export function createInMemoryHalfDayRepository(
     },
     remove: async (day, half) => {
       entries = entries.filter((e) => !same(e, day, half))
+    },
+  }
+}
+
+export function createInMemoryWorkplaceRepository(initial?: Workplace): WorkplaceRepository {
+  let stored = initial && { ...initial }
+  return {
+    get: async () => stored && { ...stored },
+    save: async (workplace) => {
+      stored = { ...workplace }
+    },
+  }
+}
+
+/** Geocoder knowing a single address. */
+export function createFakeGeocoder(): Geocoder {
+  return {
+    geocode: async (address) =>
+      /ségur/i.test(address)
+        ? { latitude: 48.850699, longitude: 2.308628, label: '20 Avenue de Ségur 75007 Paris' }
+        : null,
+  }
+}
+
+export function createFakeLocation(
+  position: Coordinates,
+): LocationProvider & { current: Coordinates } {
+  return {
+    current: position,
+    async getCurrentPosition() {
+      return { ...this.current }
     },
   }
 }
