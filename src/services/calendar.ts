@@ -56,6 +56,34 @@ export function startOfWeek(key: DayKey): DayKey {
   return addDays(key, -((weekdayOf(key) + 6) % 7))
 }
 
+/** A calendar month: `YYYY-MM`. */
+export type MonthKey = string
+
+export function toMonthKey(day: DayKey): MonthKey {
+  return day.slice(0, 7)
+}
+
+export function addMonths(month: MonthKey, months: number): MonthKey {
+  const [year, m] = month.split('-').map(Number) as [number, number]
+  const date = new Date(year, m - 1 + months, 1)
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`
+}
+
+/** [first day of the month, first day of the next month). */
+export function monthBounds(month: MonthKey): [DayKey, DayKey] {
+  return [`${month}-01`, `${addMonths(month, 1)}-01`]
+}
+
+/** The month in full weeks, Monday first, including days of adjacent months. */
+export function monthGrid(month: MonthKey): DayKey[][] {
+  const [first, next] = monthBounds(month)
+  const weeks: DayKey[][] = []
+  for (let monday = startOfWeek(first); monday < next; monday = addDays(monday, 7)) {
+    weeks.push(daysBetween(monday, addDays(monday, 7)))
+  }
+  return weeks
+}
+
 /** Days in [from, to), in order. */
 export function daysBetween(from: DayKey, to: DayKey): DayKey[] {
   const days: DayKey[] = []

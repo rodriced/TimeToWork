@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createBalanceService } from '@/services/balanceService'
+import type { HalfDayEntry } from '@/services/models/halfDay'
 import { DEFAULT_SETTINGS } from '@/services/models/settings'
 import {
   at,
   createFakeClock,
+  createInMemoryHalfDayRepository,
   createInMemorySettingsRepository,
   createInMemoryWorkPeriodRepository,
   HOUR,
@@ -16,10 +18,11 @@ const week36 = [8, 7, 7, 7, 7].map((hours, i) => ({
   endedAt: at(9, 0, 0, 30 + i) + hours * HOUR,
 }))
 
-function setup(now: number, weeklyGoalMs = 35 * HOUR) {
+function setup(now: number, weeklyGoalMs = 35 * HOUR, halfDays: HalfDayEntry[] = []) {
   const settings = createInMemorySettingsRepository({ ...DEFAULT_SETTINGS, weeklyGoalMs })
   const periods = createInMemoryWorkPeriodRepository(week36)
-  return createBalanceService(periods, settings, createFakeClock(now))
+  const halfDayRepo = createInMemoryHalfDayRepository(halfDays)
+  return createBalanceService(periods, settings, halfDayRepo, createFakeClock(now))
 }
 
 describe('BalanceService', () => {
@@ -39,5 +42,15 @@ describe('BalanceService', () => {
     const week = await setup(at(10, 0, 0, 35), 39 * HOUR).getWeek()
     expect(week.balanceMs).toBe(-3 * HOUR)
     expect(week.dayGoalMs).toBe(7 * HOUR + 48 * MINUTE)
+  })
+
+  it('counts a full day of leave as 7 h in the week balance (lot 4, criterion 4)', async () => {
+    // Friday 4 Dec is a leave day on top of the 36 h week: +7 h.
+    const leave: HalfDayEntry[] = [
+      { day: '2026-12-04', half: 'am', type: 'leave' },
+      { day: '2026-12-04', half: 'pm', type: 'leave' },
+    ]
+    const week = await setup(at(10, 0, 0, 35), 35 * HOUR, leave).getWeek()
+    expect(week.balanceMs).toBe(8 * HOUR)
   })
 })

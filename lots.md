@@ -34,10 +34,10 @@ J'ouvre un jour passé, je vois ses périodes et je peux en ajouter, en modifier
 
 J'ouvre la vue mois et j'attribue un type à une demi-journée, passée ou future : sur place, télétravail, congés, RTT, maladie, autre. Les absences comptent comme du temps dû dans le solde.
 
-- [ ] Étant donné la vue mois, quand je l'ouvre, alors chaque demi-journée renseignée affiche la couleur de son type.
-- [ ] Étant donné une demi-journée future marquée RTT, quand je ferme puis rouvre l'app, alors elle est toujours marquée RTT.
-- [ ] Étant donné une demi-journée de RTT et 3 h 30 travaillées le même jour (objectif 35 h / 5 j), quand je consulte le solde du jour, alors il est de 0.
-- [ ] Étant donné une journée entière de congés, quand je consulte le solde de la semaine, alors elle compte pour 7 h.
+- [x] Étant donné la vue mois, quand je l'ouvre, alors chaque demi-journée renseignée affiche la couleur de son type.
+- [x] Étant donné une demi-journée future marquée RTT, quand je ferme puis rouvre l'app, alors elle est toujours marquée RTT.
+- [x] Étant donné une demi-journée de RTT et 3 h 30 travaillées le même jour (objectif 35 h / 5 j), quand je consulte le solde du jour, alors il est de 0.
+- [x] Étant donné une journée entière de congés, quand je consulte le solde de la semaine, alors elle compte pour 7 h.
 
 ## Lot 5 · Voir les jours fériés dans mon calendrier
 

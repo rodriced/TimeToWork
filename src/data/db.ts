@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { HalfDayEntry } from '@/services/models/halfDay'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
 
@@ -8,6 +9,7 @@ export type SettingsRow = Settings & { id: 'app' }
 export type AppDb = Dexie & {
   workPeriods: EntityTable<WorkPeriod, 'id'>
   settings: EntityTable<SettingsRow, 'id'>
+  halfDays: Dexie.Table<HalfDayEntry, [string, string]>
 }
 
 // Never edit an existing version(n): add version(n + 1) with an upgrade() if needed.
@@ -22,6 +24,9 @@ export function createDb(name = 'timetowork'): AppDb {
   })
   db.version(3).stores({
     settings: 'id',
+  })
+  db.version(4).stores({
+    halfDays: '[day+half], day',
   })
   return db
 }

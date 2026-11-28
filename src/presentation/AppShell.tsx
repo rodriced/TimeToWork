@@ -1,7 +1,14 @@
 import { useState } from 'react'
-import { Settings as SettingsIcon, Timer } from 'lucide-react'
-import type { BalanceService, PeriodService, SettingsService, WorkTimerService } from '@/services'
+import { CalendarDays, Settings as SettingsIcon, Timer } from 'lucide-react'
+import type {
+  BalanceService,
+  HalfDayService,
+  PeriodService,
+  SettingsService,
+  WorkTimerService,
+} from '@/services'
 import { BottomNav, type NavItem } from '@/presentation/BottomNav'
+import { CalendarScreen } from '@/presentation/CalendarScreen'
 import { SettingsScreen } from '@/presentation/SettingsScreen'
 import { TodayScreen } from '@/presentation/TodayScreen'
 
@@ -10,12 +17,14 @@ export type AppServices = {
   balance: BalanceService
   settings: SettingsService
   periods: PeriodService
+  halfDays: HalfDayService
 }
 
-type Tab = 'today' | 'settings'
+type Tab = 'today' | 'calendar' | 'settings'
 
 const NAV: NavItem<Tab>[] = [
   { id: 'today', label: "Aujourd'hui", icon: Timer },
+  { id: 'calendar', label: 'Calendrier', icon: CalendarDays },
   { id: 'settings', label: 'Réglages', icon: SettingsIcon },
 ]
 
@@ -26,6 +35,7 @@ export function AppShell({ services }: { services: AppServices }) {
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-6 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
         {tab === 'today' && <TodayScreen services={services} />}
+        {tab === 'calendar' && <CalendarScreen halfDays={services.halfDays} />}
         {tab === 'settings' && <SettingsScreen settings={services.settings} />}
       </main>
       <BottomNav items={NAV} current={tab} onSelect={setTab} />

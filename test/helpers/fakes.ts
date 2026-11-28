@@ -1,6 +1,8 @@
+import type { Half, HalfDayEntry } from '@/services/models/halfDay'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
 import type { Clock } from '@/services/ports/clock'
+import type { HalfDayRepository } from '@/services/ports/halfDayRepository'
 import type { SettingsRepository } from '@/services/ports/settingsRepository'
 import type { WorkPeriodRepository } from '@/services/ports/workPeriodRepository'
 
@@ -83,6 +85,24 @@ export function createInMemoryWorkPeriodRepository(
     },
     remove: async (id) => {
       periods = periods.filter((p) => p.id !== id)
+    },
+  }
+}
+
+export function createInMemoryHalfDayRepository(
+  initial: HalfDayEntry[] = [],
+): HalfDayRepository & { all(): HalfDayEntry[] } {
+  let entries = initial.map((e) => ({ ...e }))
+  const same = (e: HalfDayEntry, day: string, half: Half) => e.day === day && e.half === half
+  return {
+    all: () => entries.map((e) => ({ ...e })),
+    getBetween: async (from, to) =>
+      entries.filter((e) => e.day >= from && e.day < to).map((e) => ({ ...e })),
+    set: async (entry) => {
+      entries = [...entries.filter((e) => !same(e, entry.day, entry.half)), { ...entry }]
+    },
+    remove: async (day, half) => {
+      entries = entries.filter((e) => !same(e, day, half))
     },
   }
 }

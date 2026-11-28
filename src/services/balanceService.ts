@@ -1,7 +1,8 @@
 import { balanceBetween, dayGoalMs, dueMs, workedMs } from '@/services/balance'
-import { dayKeyBounds, startOfWeek, toDayKey } from '@/services/calendar'
+import { addDays, dayKeyBounds, startOfWeek, toDayKey } from '@/services/calendar'
 import { DEFAULT_SETTINGS } from '@/services/models/settings'
 import type { Clock } from '@/services/ports/clock'
+import type { HalfDayRepository } from '@/services/ports/halfDayRepository'
 import type { SettingsRepository } from '@/services/ports/settingsRepository'
 import type { WorkPeriodRepository } from '@/services/ports/workPeriodRepository'
 
@@ -20,6 +21,7 @@ export type BalanceService = {
 export function createBalanceService(
   periods: WorkPeriodRepository,
   settingsRepo: SettingsRepository,
+  halfDays: HalfDayRepository,
   clock: Clock,
 ): BalanceService {
   return {
@@ -28,12 +30,13 @@ export function createBalanceService(
       const monday = startOfWeek(today)
       const [weekStart] = dayKeyBounds(monday)
       const [, todayEnd] = dayKeyBounds(today)
-      const [settings, weekPeriods] = await Promise.all([
+      const [settings, weekPeriods, weekHalfDays] = await Promise.all([
         settingsRepo.get().then((s) => s ?? DEFAULT_SETTINGS),
         periods.getOverlapping(weekStart, todayEnd),
+        halfDays.getBetween(monday, addDays(today, 1)),
       ])
       return {
-        balanceMs: balanceBetween(monday, today, weekPeriods, settings),
+        balanceMs: balanceBetween(monday, today, weekPeriods, settings, { halfDays: weekHalfDays }),
         dayGoalMs: dayGoalMs(settings),
         today: { workedMs: workedMs(today, weekPeriods), goalMs: dueMs(today, settings) },
       }
