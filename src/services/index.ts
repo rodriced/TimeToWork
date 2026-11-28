@@ -1,9 +1,9 @@
-import { db } from '../data/db.ts'
-import { createDexieExampleRepository } from '../data/exampleRepository.ts'
-import { createExampleService } from './exampleService.ts'
+// Composition root: wires data implementations into services.
+// The presentation layer imports services from here only.
+import { db } from '@/data/db'
+import { createDexieExampleRepository } from '@/data/dexieExampleRepository'
+import { createExampleService } from '@/services/exampleService'
 
-export type { Example } from '../data/exampleRepository.ts'
+export type { Example } from '@/services/models/example'
 
-export const exampleService = createExampleService(
-  createDexieExampleRepository(db),
-)
+export const exampleService = createExampleService(createDexieExampleRepository(db))

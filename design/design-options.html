@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TimeToWork · Propositions de design system</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ---------- Page ---------- */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #e9e9ec;
+        color: #111;
+      }
+      .page-header {
+        padding: 32px 24px 8px;
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      .page-header h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      .page-header p {
+        margin: 0;
+        color: #555;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px;
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      @media (min-width: 1100px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      /* ---------- Theme tokens (light by default, [data-mode="dark"] overrides) ---------- */
+      .theme-a {
+        --radius: 8px;
+        --radius-lg: 12px;
+        --font-heading: 'Inter', system-ui, sans-serif;
+        --font-body: 'Inter', system-ui, sans-serif;
+        --font-num: 'Inter', system-ui, sans-serif;
+        --heading-weight: 700;
+        --bg: #ffffff;
+        --surface: #f6f7f9;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #2563eb;
+        --primary-fg: #ffffff;
+        --secondary: #eef2f7;
+        --secondary-fg: #0f172a;
+        --success: #16a34a;
+        --warning: #d97706;
+        --danger: #dc2626;
+        --danger-fg: #ffffff;
+        --t-onsite: #2563eb;
+        --t-remote: #7c3aed;
+        --t-leave: #0891b2;
+        --t-rtt: #16a34a;
+        --t-sick: #dc2626;
+        --t-other: #64748b;
+        --t-holiday: #d97706;
+      }
+      .theme-a[data-mode='dark'] {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --secondary: #273449;
+        --secondary-fg: #f1f5f9;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --danger-fg: #ffffff;
+        --t-onsite: #60a5fa;
+        --t-remote: #a78bfa;
+        --t-leave: #22d3ee;
+        --t-rtt: #4ade80;
+        --t-sick: #f87171;
+        --t-other: #94a3b8;
+        --t-holiday: #fbbf24;
+      }
+      .theme-b {
+        --radius: 14px;
+        --radius-lg: 22px;
+        --font-heading: 'Fraunces', Georgia, serif;
+        --font-body: 'DM Sans', system-ui, sans-serif;
+        --font-num: 'DM Sans', system-ui, sans-serif;
+        --heading-weight: 700;
+        --bg: #fbf7f2;
+        --surface: #ffffff;
+        --text: #2b2118;
+        --muted: #8a7564;
+        --border: #eadfd3;
+        --primary: #b04a25;
+        --primary-fg: #ffffff;
+        --secondary: #f1e6da;
+        --secondary-fg: #2b2118;
+        --success: #5f8d4e;
+        --warning: #c98a1e;
+        --danger: #b23a3a;
+        --danger-fg: #ffffff;
+        --t-onsite: #b04a25;
+        --t-remote: #7a6bb0;
+        --t-leave: #3f8f8a;
+        --t-rtt: #5f8d4e;
+        --t-sick: #b23a3a;
+        --t-other: #9c8b7a;
+        --t-holiday: #c98a1e;
+      }
+      .theme-b[data-mode='dark'] {
+        --bg: #1f1813;
+        --surface: #2a211b;
+        --text: #f3e9df;
+        --muted: #b3a08f;
+        --border: #3d3128;
+        --primary: #e07a52;
+        --primary-fg: #1f1813;
+        --secondary: #352a22;
+        --secondary-fg: #f3e9df;
+        --success: #8fbf7a;
+        --warning: #e6b04f;
+        --danger: #e07070;
+        --danger-fg: #1f1813;
+        --t-onsite: #e07a52;
+        --t-remote: #a99ad6;
+        --t-leave: #6cbdb7;
+        --t-rtt: #8fbf7a;
+        --t-sick: #e07070;
+        --t-other: #b3a08f;
+        --t-holiday: #e6b04f;
+      }
+      .theme-c {
+        --radius: 6px;
+        --radius-lg: 10px;
+        --font-heading: 'Space Grotesk', system-ui, sans-serif;
+        --font-body: 'Space Grotesk', system-ui, sans-serif;
+        --font-num: 'JetBrains Mono', ui-monospace, monospace;
+        --heading-weight: 700;
+        --bg: #f6f7f4;
+        --surface: #ffffff;
+        --text: #0b0d10;
+        --muted: #5b626b;
+        --border: #dcdfe3;
+        --primary: #4d7c0f;
+        --primary-fg: #ffffff;
+        --secondary: #eceee9;
+        --secondary-fg: #0b0d10;
+        --success: #15803d;
+        --warning: #b45309;
+        --danger: #dc2626;
+        --danger-fg: #ffffff;
+        --t-onsite: #65a30d;
+        --t-remote: #2563eb;
+        --t-leave: #0891b2;
+        --t-rtt: #15803d;
+        --t-sick: #dc2626;
+        --t-other: #6b7280;
+        --t-holiday: #d97706;
+      }
+      .theme-c[data-mode='dark'] {
+        --bg: #0b0d10;
+        --surface: #15181d;
+        --text: #e8eaed;
+        --muted: #8b929c;
+        --border: #262b33;
+        --primary: #a3e635;
+        --primary-fg: #0b0d10;
+        --secondary: #1f242b;
+        --secondary-fg: #e8eaed;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --danger: #f87171;
+        --danger-fg: #0b0d10;
+        --t-onsite: #a3e635;
+        --t-remote: #60a5fa;
+        --t-leave: #22d3ee;
+        --t-rtt: #4ade80;
+        --t-sick: #f87171;
+        --t-other: #9ca3af;
+        --t-holiday: #fbbf24;
+      }
+      .option {
+        color-scheme: light;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .option[data-mode='dark'] {
+        color-scheme: dark;
+      }
+
+      /* ---------- Mode toggles ---------- */
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .global-toggle {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid #c8c8cf;
+        background: #fff;
+        color: #111;
+        cursor: pointer;
+      }
+      .option-head {
+        position: relative;
+      }
+      .mode-toggle {
+        position: absolute;
+        top: 0;
+        right: 0;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      /* ---------- Column ---------- */
+      .option {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .option-head .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--primary-fg);
+        background: var(--primary);
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
+      .option-head h2 {
+        font-family: var(--font-heading);
+        font-weight: var(--heading-weight);
+        font-size: 28px;
+        margin: 10px 0 4px;
+      }
+      .option-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      section h3 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin: 0 0 12px;
+        font-weight: 600;
+        font-family: var(--font-body);
+      }
+
+      /* ---------- Palette ---------- */
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .swatch {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .swatch i {
+        display: block;
+        height: 40px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        margin-bottom: 4px;
+      }
+      .types {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .type {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .type::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+
+      /* ---------- Typography ---------- */
+      .type-scale > * {
+        margin: 0 0 6px;
+      }
+      .ts-h1 {
+        font-family: var(--font-heading);
+        font-weight: var(--heading-weight);
+        font-size: 32px;
+        line-height: 1.15;
+      }
+      .ts-h2 {
+        font-family: var(--font-heading);
+        font-weight: var(--heading-weight);
+        font-size: 22px;
+      }
+      .ts-h3 {
+        font-family: var(--font-heading);
+        font-weight: 600;
+        font-size: 17px;
+      }
+      .ts-body {
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .ts-small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .ts-num {
+        font-family: var(--font-num);
+        font-size: 28px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .ts-num .pos {
+        color: var(--success);
+      }
+
+      /* ---------- Buttons ---------- */
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn {
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: var(--radius);
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+      }
+      .btn-secondary {
+        background: var(--secondary);
+        color: var(--secondary-fg);
+        border-color: var(--border);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text);
+      }
+      .btn-ghost:hover {
+        background: var(--secondary);
+      }
+      .btn-danger {
+        background: transparent;
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .timer {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 16px;
+      }
+      .btn-start {
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font: inherit;
+        font-weight: 700;
+        font-size: 18px;
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 18%, transparent);
+      }
+      .btn-stop {
+        background: var(--danger);
+        color: var(--danger-fg);
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--danger) 18%, transparent);
+      }
+      .timer .ts-num {
+        font-size: 32px;
+      }
+
+      /* ---------- Fields ---------- */
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .field label {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .input,
+      .select {
+        font: inherit;
+        font-size: 15px;
+        min-height: 44px;
+        padding: 0 12px;
+        width: 100%;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+      .input:focus,
+      .select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+      }
+      .field.error .input {
+        border-color: var(--danger);
+      }
+      .field .hint {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .field.error .hint {
+        color: var(--danger);
+      }
+
+      /* ---------- Contact card ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card-top {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .card-top h4 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 18px;
+        font-weight: var(--heading-weight);
+      }
+      .card-top p {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .card dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 14px;
+        font-size: 14px;
+      }
+      .card dt {
+        color: var(--muted);
+      }
+      .card dd {
+        margin: 0;
+      }
+      .card .row .btn {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <h1>TimeToWork · Trois propositions de design system</h1>
+        <p>
+          Mêmes composants, trois thèmes, chacun en clair et en sombre. Les couleurs des types de
+          demi-journée servent au calendrier.
+        </p>
+      </div>
+      <button class="global-toggle" id="global-toggle" type="button">Tout en sombre</button>
+    </header>
+
+    <main class="grid">
+      <!-- ===================== A ===================== -->
+      <article class="option theme-a" data-mode="light">
+        <div class="option-head">
+          <button class="mode-toggle" type="button"></button>
+          <span class="tag">A</span>
+          <h2>Sobre pro</h2>
+          <p>Neutres froids, bleu franc, Inter. Lisible, classique et sans surprise.</p>
+        </div>
+
+        <section>
+          <h3>Couleurs</h3>
+          <div class="swatches">
+            <div class="swatch"><i style="background: var(--primary)"></i>Primaire</div>
+            <div class="swatch"><i style="background: var(--bg)"></i>Fond</div>
+            <div class="swatch"><i style="background: var(--surface)"></i>Surface</div>
+            <div class="swatch"><i style="background: var(--text)"></i>Texte</div>
+            <div class="swatch"><i style="background: var(--muted)"></i>Secondaire</div>
+            <div class="swatch"><i style="background: var(--success)"></i>Succès</div>
+            <div class="swatch"><i style="background: var(--warning)"></i>Alerte</div>
+            <div class="swatch"><i style="background: var(--danger)"></i>Danger</div>
+          </div>
+          <div class="types">
+            <span class="type" style="--c: var(--t-onsite)">Sur place</span>
+            <span class="type" style="--c: var(--t-remote)">Télétravail</span>
+            <span class="type" style="--c: var(--t-leave)">Congés</span>
+            <span class="type" style="--c: var(--t-rtt)">RTT</span>
+            <span class="type" style="--c: var(--t-sick)">Maladie</span>
+            <span class="type" style="--c: var(--t-other)">Autre</span>
+            <span class="type" style="--c: var(--t-holiday)">Férié</span>
+          </div>
+        </section>
+
+        <section class="type-scale">
+          <h3>Typographie · Inter</h3>
+          <p class="ts-h1">Semaine 48</p>
+          <p class="ts-h2">Solde du mois</p>
+          <p class="ts-h3">Lundi 23 novembre</p>
+          <p class="ts-body">Tu as travaillé 36 h cette semaine, pour un objectif de 35 h.</p>
+          <p class="ts-small">Dernière modification à 17:42</p>
+          <p class="ts-num">36:00 <span class="pos">+1:00</span></p>
+        </section>
+
+        <section>
+          <h3>Boutons</h3>
+          <div class="row">
+            <button class="btn btn-primary">Enregistrer</button>
+            <button class="btn btn-secondary">Annuler</button>
+            <button class="btn btn-ghost">Modifier</button>
+            <button class="btn btn-danger">Supprimer</button>
+            <button class="btn btn-primary" disabled>Désactivé</button>
+          </div>
+          <div class="timer">
+            <button class="btn-start">Démarrer</button>
+            <button class="btn-start btn-stop">Arrêter</button>
+            <span class="ts-num">03:27</span>
+          </div>
+        </section>
+
+        <section>
+          <h3>Champs</h3>
+          <div class="field">
+            <label for="a-goal">Objectif hebdomadaire</label>
+            <input id="a-goal" class="input" value="35 h" />
+          </div>
+          <div class="field">
+            <label for="a-type">Type de demi-journée</label>
+            <select id="a-type" class="select">
+              <option>Sur place</option>
+              <option>Télétravail</option>
+              <option>Congés</option>
+            </select>
+          </div>
+          <div class="field error">
+            <label for="a-radius">Rayon du lieu de travail</label>
+            <input id="a-radius" class="input" value="-50" />
+            <span class="hint">Le rayon doit être positif.</span>
+          </div>
+        </section>
+
+        <section>
+          <h3>Carte de contact</h3>
+          <div class="card">
+            <div class="card-top">
+              <div class="avatar">CM</div>
+              <div>
+                <h4>Camille Martin</h4>
+                <p>Responsable RH</p>
+              </div>
+            </div>
+            <dl>
+              <dt>Email</dt>
+              <dd>camille.martin@exemple.fr</dd>
+              <dt>Téléphone</dt>
+              <dd>01 23 45 67 89</dd>
+            </dl>
+            <div class="row">
+              <button class="btn btn-primary">Écrire</button>
+              <button class="btn btn-secondary">Appeler</button>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <!-- ===================== B ===================== -->
+      <article class="option theme-b" data-mode="light">
+        <div class="option-head">
+          <button class="mode-toggle" type="button"></button>
+          <span class="tag">B</span>
+          <h2>Chaleureux</h2>
+          <p>Crème, terracotta, Fraunces + DM Sans, angles très arrondis. Doux et personnel.</p>
+        </div>
+
+        <section>
+          <h3>Couleurs</h3>
+          <div class="swatches">
+            <div class="swatch"><i style="background: var(--primary)"></i>Primaire</div>
+            <div class="swatch"><i style="background: var(--bg)"></i>Fond</div>
+            <div class="swatch"><i style="background: var(--surface)"></i>Surface</div>
+            <div class="swatch"><i style="background: var(--text)"></i>Texte</div>
+            <div class="swatch"><i style="background: var(--muted)"></i>Secondaire</div>
+            <div class="swatch"><i style="background: var(--success)"></i>Succès</div>
+            <div class="swatch"><i style="background: var(--warning)"></i>Alerte</div>
+            <div class="swatch"><i style="background: var(--danger)"></i>Danger</div>
+          </div>
+          <div class="types">
+            <span class="type" style="--c: var(--t-onsite)">Sur place</span>
+            <span class="type" style="--c: var(--t-remote)">Télétravail</span>
+            <span class="type" style="--c: var(--t-leave)">Congés</span>
+            <span class="type" style="--c: var(--t-rtt)">RTT</span>
+            <span class="type" style="--c: var(--t-sick)">Maladie</span>
+            <span class="type" style="--c: var(--t-other)">Autre</span>
+            <span class="type" style="--c: var(--t-holiday)">Férié</span>
+          </div>
+        </section>
+
+        <section class="type-scale">
+          <h3>Typographie · Fraunces / DM Sans</h3>
+          <p class="ts-h1">Semaine 48</p>
+          <p class="ts-h2">Solde du mois</p>
+          <p class="ts-h3">Lundi 23 novembre</p>
+          <p class="ts-body">Tu as travaillé 36 h cette semaine, pour un objectif de 35 h.</p>
+          <p class="ts-small">Dernière modification à 17:42</p>
+          <p class="ts-num">36:00 <span class="pos">+1:00</span></p>
+        </section>
+
+        <section>
+          <h3>Boutons</h3>
+          <div class="row">
+            <button class="btn btn-primary">Enregistrer</button>
+            <button class="btn btn-secondary">Annuler</button>
+            <button class="btn btn-ghost">Modifier</button>
+            <button class="btn btn-danger">Supprimer</button>
+            <button class="btn btn-primary" disabled>Désactivé</button>
+          </div>
+          <div class="timer">
+            <button class="btn-start">Démarrer</button>
+            <button class="btn-start btn-stop">Arrêter</button>
+            <span class="ts-num">03:27</span>
+          </div>
+        </section>
+
+        <section>
+          <h3>Champs</h3>
+          <div class="field">
+            <label for="b-goal">Objectif hebdomadaire</label>
+            <input id="b-goal" class="input" value="35 h" />
+          </div>
+          <div class="field">
+            <label for="b-type">Type de demi-journée</label>
+            <select id="b-type" class="select">
+              <option>Sur place</option>
+              <option>Télétravail</option>
+              <option>Congés</option>
+            </select>
+          </div>
+          <div class="field error">
+            <label for="b-radius">Rayon du lieu de travail</label>
+            <input id="b-radius" class="input" value="-50" />
+            <span class="hint">Le rayon doit être positif.</span>
+          </div>
+        </section>
+
+        <section>
+          <h3>Carte de contact</h3>
+          <div class="card">
+            <div class="card-top">
+              <div class="avatar">CM</div>
+              <div>
+                <h4>Camille Martin</h4>
+                <p>Responsable RH</p>
+              </div>
+            </div>
+            <dl>
+              <dt>Email</dt>
+              <dd>camille.martin@exemple.fr</dd>
+              <dt>Téléphone</dt>
+              <dd>01 23 45 67 89</dd>
+            </dl>
+            <div class="row">
+              <button class="btn btn-primary">Écrire</button>
+              <button class="btn btn-secondary">Appeler</button>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <!-- ===================== C ===================== -->
+      <article class="option theme-c" data-mode="dark">
+        <div class="option-head">
+          <button class="mode-toggle" type="button"></button>
+          <span class="tag">C</span>
+          <h2>Sombre focus</h2>
+          <p>
+            Sombre par défaut, accent lime, Space Grotesk + JetBrains Mono pour les chiffres.
+            Ambiance tableau de bord.
+          </p>
+        </div>
+
+        <section>
+          <h3>Couleurs</h3>
+          <div class="swatches">
+            <div class="swatch"><i style="background: var(--primary)"></i>Primaire</div>
+            <div class="swatch"><i style="background: var(--bg)"></i>Fond</div>
+            <div class="swatch"><i style="background: var(--surface)"></i>Surface</div>
+            <div class="swatch"><i style="background: var(--text)"></i>Texte</div>
+            <div class="swatch"><i style="background: var(--muted)"></i>Secondaire</div>
+            <div class="swatch"><i style="background: var(--success)"></i>Succès</div>
+            <div class="swatch"><i style="background: var(--warning)"></i>Alerte</div>
+            <div class="swatch"><i style="background: var(--danger)"></i>Danger</div>
+          </div>
+          <div class="types">
+            <span class="type" style="--c: var(--t-onsite)">Sur place</span>
+            <span class="type" style="--c: var(--t-remote)">Télétravail</span>
+            <span class="type" style="--c: var(--t-leave)">Congés</span>
+            <span class="type" style="--c: var(--t-rtt)">RTT</span>
+            <span class="type" style="--c: var(--t-sick)">Maladie</span>
+            <span class="type" style="--c: var(--t-other)">Autre</span>
+            <span class="type" style="--c: var(--t-holiday)">Férié</span>
+          </div>
+        </section>
+
+        <section class="type-scale">
+          <h3>Typographie · Space Grotesk / JetBrains Mono</h3>
+          <p class="ts-h1">Semaine 48</p>
+          <p class="ts-h2">Solde du mois</p>
+          <p class="ts-h3">Lundi 23 novembre</p>
+          <p class="ts-body">Tu as travaillé 36 h cette semaine, pour un objectif de 35 h.</p>
+          <p class="ts-small">Dernière modification à 17:42</p>
+          <p class="ts-num">36:00 <span class="pos">+1:00</span></p>
+        </section>
+
+        <section>
+          <h3>Boutons</h3>
+          <div class="row">
+            <button class="btn btn-primary">Enregistrer</button>
+            <button class="btn btn-secondary">Annuler</button>
+            <button class="btn btn-ghost">Modifier</button>
+            <button class="btn btn-danger">Supprimer</button>
+            <button class="btn btn-primary" disabled>Désactivé</button>
+          </div>
+          <div class="timer">
+            <button class="btn-start">Démarrer</button>
+            <button class="btn-start btn-stop">Arrêter</button>
+            <span class="ts-num">03:27</span>
+          </div>
+        </section>
+
+        <section>
+          <h3>Champs</h3>
+          <div class="field">
+            <label for="c-goal">Objectif hebdomadaire</label>
+            <input id="c-goal" class="input" value="35 h" />
+          </div>
+          <div class="field">
+            <label for="c-type">Type de demi-journée</label>
+            <select id="c-type" class="select">
+              <option>Sur place</option>
+              <option>Télétravail</option>
+              <option>Congés</option>
+            </select>
+          </div>
+          <div class="field error">
+            <label for="c-radius">Rayon du lieu de travail</label>
+            <input id="c-radius" class="input" value="-50" />
+            <span class="hint">Le rayon doit être positif.</span>
+          </div>
+        </section>
+
+        <section>
+          <h3>Carte de contact</h3>
+          <div class="card">
+            <div class="card-top">
+              <div class="avatar">CM</div>
+              <div>
+                <h4>Camille Martin</h4>
+                <p>Responsable RH</p>
+              </div>
+            </div>
+            <dl>
+              <dt>Email</dt>
+              <dd>camille.martin@exemple.fr</dd>
+              <dt>Téléphone</dt>
+              <dd>01 23 45 67 89</dd>
+            </dl>
+            <div class="row">
+              <button class="btn btn-primary">Écrire</button>
+              <button class="btn btn-secondary">Appeler</button>
+            </div>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <script>
+      const options = document.querySelectorAll('.option')
+      const globalToggle = document.getElementById('global-toggle')
+
+      function setMode(option, mode) {
+        option.dataset.mode = mode
+        option.querySelector('.mode-toggle').textContent = mode === 'dark' ? '☀ Clair' : '☾ Sombre'
+      }
+
+      function refreshGlobalLabel() {
+        const allDark = [...options].every((o) => o.dataset.mode === 'dark')
+        globalToggle.textContent = allDark ? 'Tout en clair' : 'Tout en sombre'
+      }
+
+      options.forEach((option) => {
+        setMode(option, option.dataset.mode)
+        option.querySelector('.mode-toggle').addEventListener('click', () => {
+          setMode(option, option.dataset.mode === 'dark' ? 'light' : 'dark')
+          refreshGlobalLabel()
+        })
+      })
+
+      globalToggle.addEventListener('click', () => {
+        const allDark = [...options].every((o) => o.dataset.mode === 'dark')
+        options.forEach((o) => setMode(o, allDark ? 'light' : 'dark'))
+        refreshGlobalLabel()
+      })
+
+      refreshGlobalLabel()
+    </script>
+  </body>
+</html>

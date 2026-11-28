@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { ExampleRepository } from '../../src/data/exampleRepository.ts'
-import { createExampleService } from '../../src/services/exampleService.ts'
+import { createExampleService } from '@/services/exampleService'
+import type { ExampleRepository } from '@/services/ports/exampleRepository'
 
 describe('ExampleService', () => {
   it('returns what the repository returns', async () => {

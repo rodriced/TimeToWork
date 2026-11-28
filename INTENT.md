@@ -1,6 +1,7 @@
 # Intention · TimeToWork
 
 ## Produit
+
 - Une application pour saisir son temps travaillé par jour.
 - Interface simple pour démarrer et arrêter rapidement une période de travail. Plusieurs périodes possibles par jour.
 - Objectif hebdomadaire réglable (35h, 39h…) sur un nombre de jours réglable (5 par défaut).
@@ -14,6 +15,7 @@
 - La période de travail démarre automatiquement quand j'arrive sur mon lieu de travail, via une automatisation du téléphone (Raccourcis iOS, MacroDroid/Tasker Android) qui ouvre l'app. En télétravail, démarrage manuel.
 
 ## Architecture
+
 - PWA (Vite + React + TypeScript) installable sur iOS et Android.
 - Une architecture en 3 couches : présentation, service, données.
 - Seule la couche données échange avec le stockage.
@@ -21,25 +23,31 @@
 - Les règles métier ont des tests unitaires.
 
 ## Contraintes
+
 - Pas d'abonnement développeur sur les stores.
 - Un seul utilisateur.
 
 ## Hors périmètre
+
 - Pas d'authentification, pas de gestion de droits, pas de multi-utilisateur.
 - Pas de synchronisation cloud.
 - Jours fériés hors France.
 
 ## Critères d'acceptation
+
 ### Compteur
+
 - Commencer ou arrêter le travail contrôle le compteur de temps de travail.
 - Quand j'enregistre mes jours, ils sont toujours là quand je reviens dans l'app.
 
 ### Démarrage auto
+
 - Ouvrir l'app via l'action « démarrer » en étant dans le rayon du lieu de travail démarre une période.
 - Si une période est déjà en cours, rien ne change (pas de doublon).
 - Hors du rayon, ou si le jour est marqué télétravail/absence, aucune période ne démarre et l'app l'indique.
 
 ### Solde
+
 - Objectif 35h sur 5 jours : objectif jour = 7h, demi-journée = 3h30.
 - Une semaine avec 36h travaillées donne un solde de +1h.
 - Une demi-journée de RTT + 3h30 travaillées donne un solde de 0 pour ce jour.
@@ -49,6 +57,7 @@
 - Corriger une période recalcule les soldes concernés.
 
 ### Calendrier
+
 - La vue mois affiche le type de chaque demi-journée.
 - Une demi-journée future saisie est toujours là après fermeture de l'app.
 - Les jours fériés français apparaissent. En zone Alsace-Moselle, le Vendredi saint et le 26 décembre en plus.
