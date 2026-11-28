@@ -43,7 +43,7 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 
 - PWA Vite + React + TypeScript (strict), 100 % locale : pas de backend, pas de SSR.
 - Trois couches, dépendances à sens unique : présentation → services → données.
-  - **Exception** : `data/` peut faire `import type` depuis `services/models` et `services/ports`.
+  - **Exception (inversion de dépendance)** : `data/` peut faire `import type` depuis `services/models` et `services/ports`. Les services définissent les ports, `data/` les implémente : le métier ne dépend pas du stockage.
   - Ce sens est vérifié par `test/architecture.test.ts`.
 - Seule la couche données accède à IndexedDB, au réseau (API des jours fériés) et à la géolocalisation.
   - **Exception** : la préférence de thème (préférence d'UI, pas une donnée métier) est en `localStorage` dans `presentation/theme.ts`.
