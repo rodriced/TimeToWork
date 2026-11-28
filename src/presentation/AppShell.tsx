@@ -45,12 +45,31 @@ export function AppShell({ services, initialAction }: Props) {
   const [tab, setTab] = useState<Tab>('today')
   const [autoStart, setAutoStart] = useState<AutoStartResult | null>(null)
   const actionHandled = useRef(false)
+  const checking = useRef(false)
 
   useEffect(() => {
     // Ref guard: run once even when StrictMode replays effects.
     if (initialAction !== 'start' || actionHandled.current) return
     actionHandled.current = true
     services.autoStart.autoStart().then(setAutoStart)
+  }, [initialAction, services])
+
+  useEffect(() => {
+    // Opt-in check on launch and on return to the foreground (iOS cannot open the app from a URL).
+    // Silent unless a period starts.
+    async function checkOnOpen() {
+      if (checking.current || document.visibilityState === 'hidden') return
+      checking.current = true
+      try {
+        const result = await services.autoStart.autoStartOnOpen()
+        if (result.kind === 'started') setAutoStart(result)
+      } finally {
+        checking.current = false
+      }
+    }
+    if (initialAction !== 'start') void checkOnOpen()
+    document.addEventListener('visibilitychange', checkOnOpen)
+    return () => document.removeEventListener('visibilitychange', checkOnOpen)
   }, [initialAction, services])
 
   return (

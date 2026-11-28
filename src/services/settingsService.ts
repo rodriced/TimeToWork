@@ -11,7 +11,7 @@ export type SettingsService = {
 }
 
 export function validateSettings(settings: Settings): Settings {
-  const { weeklyGoalMs, workDays, holidayZone } = settings
+  const { weeklyGoalMs, workDays, holidayZone, autoStartOnOpen } = settings
   if (!Number.isFinite(weeklyGoalMs) || weeklyGoalMs <= 0 || weeklyGoalMs > MAX_WEEKLY_GOAL_MS) {
     throw new SettingsError("L'objectif hebdomadaire doit être compris entre 0 et 168 h.")
   }
@@ -21,7 +21,12 @@ export function validateSettings(settings: Settings): Settings {
   if (holidayZone !== 'metropole' && holidayZone !== 'alsace-moselle') {
     throw new SettingsError('Zone des jours fériés inconnue.')
   }
-  return { weeklyGoalMs, workDays: [...new Set(workDays)].sort((a, b) => a - b), holidayZone }
+  return {
+    weeklyGoalMs,
+    workDays: [...new Set(workDays)].sort((a, b) => a - b),
+    holidayZone,
+    autoStartOnOpen: autoStartOnOpen === true,
+  }
 }
 
 export function createSettingsService(repo: SettingsRepository): SettingsService {

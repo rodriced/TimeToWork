@@ -85,5 +85,6 @@ Une automatisation du téléphone (Raccourcis iOS, MacroDroid/Tasker Android) ou
 - **Compteur global** (lot 6) : démarre au premier jour saisi (période ou demi-journée).
 - **Adresse** (lot 7) : conversion via l'API Adresse officielle, en plus de « Utiliser ma position » et des coordonnées GPS.
 - **Démarrage auto** (lot 8) : URL `/?action=start` ; matin avant 13:00, après-midi ensuite.
+- **Démarrage auto sur iOS** : iOS n'ouvre pas une web app installée depuis une URL (Safari, stockage séparé). Réglage « Vérifier la position à l'ouverture » : même vérification au lancement et au retour au premier plan, seulement les jours travaillés et tant qu'aucune période n'est saisie ce jour-là ; silencieux sauf si une période démarre.
 - **Navigation** : onglets en bas (Aujourd'hui, Calendrier, Solde, Réglages).
 - **Thème** : choix Clair / Sombre / Système dans les réglages (lot 2).

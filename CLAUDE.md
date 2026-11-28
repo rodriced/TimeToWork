@@ -57,7 +57,8 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 - Les règles métier (solde, objectifs jour/demi-journée, fériés, démarrage auto) vivent dans `services/`, sans dépendance à React ni au stockage. Les services reçoivent leurs ports en paramètre (`createXService(repo)`) et se testent avec des faux.
 - Démarrage auto :
   - l'app est ouverte par une automatisation de l'OS avec une action « démarrer » dans l'URL, lue par la présentation ;
-  - le service vérifie la position par rapport au lieu de travail, puis démarre la période (idempotent).
+  - le service vérifie la position par rapport au lieu de travail, puis démarre la période (idempotent) ;
+  - iOS ne peut pas ouvrir l'app depuis une URL : réglage `autoStartOnOpen`, vérification à l'ouverture (`autoStartOnOpen()`).
 - **Soldes** : règles de calcul dans `lots.md` (section Décisions) : jours terminés seulement (jusqu'à hier), à partir du premier jour saisi ; absences et fériés créditent l'objectif sur les jours travaillés.
 - **Persistance** : ne jamais modifier une `version(n)` Dexie existante. Ajouter `version(n + 1)`, avec `upgrade()` si les données doivent migrer. Les données des utilisateurs doivent survivre aux mises à jour.
 

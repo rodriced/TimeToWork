@@ -28,7 +28,7 @@ export type { Half, HalfDayEntry, HalfDayType } from '@/services/models/halfDay'
 export type { Holiday, HolidayZone } from '@/services/models/holiday'
 export type { Coordinates, Workplace } from '@/services/models/workplace'
 export type { WorkplaceService } from '@/services/workplaceService'
-export type { AutoStartResult, AutoStartService } from '@/services/autoStartService'
+export type { AutoStartResult, AutoStartService, OnOpenResult } from '@/services/autoStartService'
 export type { HalfDayService, MonthCalendar } from '@/services/halfDayService'
 export type { TodaySummary, WorkTimerService } from '@/services/workTimerService'
 export { dayGoalMs, halfDayGoalMs } from '@/services/balance'
@@ -53,6 +53,7 @@ export const services = {
   workplace: createWorkplaceService(workplaceRepo, createGeoplateformeGeocoder(), browserLocation),
   autoStart: createAutoStartService({
     periods: workPeriods,
+    settings,
     workplace: workplaceRepo,
     halfDays,
     holidays,

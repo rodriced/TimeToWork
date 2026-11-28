@@ -55,6 +55,7 @@ export function createTestServices(
     workplace: createWorkplaceService(workplaceRepo, createFakeGeocoder(), location),
     autoStart: createAutoStartService({
       periods: periodRepo,
+      settings: settingsRepo,
       workplace: workplaceRepo,
       halfDays: halfDayRepo,
       holidays,

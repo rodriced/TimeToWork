@@ -37,6 +37,7 @@ export function SettingsScreen({ settings, workplace }: Props) {
   const [goalText, setGoalText] = useState<string | null>(null)
   const [workDays, setWorkDays] = useState<Weekday[]>([])
   const [holidayZone, setHolidayZone] = useState<HolidayZone>('metropole')
+  const [autoStartOnOpen, setAutoStartOnOpen] = useState(false)
   const [status, setStatus] = useState<Status>(null)
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export function SettingsScreen({ settings, workplace }: Props) {
       setGoalText(toHoursText(saved.weeklyGoalMs))
       setWorkDays(saved.workDays)
       setHolidayZone(saved.holidayZone)
+      setAutoStartOnOpen(saved.autoStartOnOpen)
     })
     return () => {
       cancelled = true
@@ -54,12 +56,23 @@ export function SettingsScreen({ settings, workplace }: Props) {
 
   if (goalText === null) return null
 
-  const draft: Settings = { weeklyGoalMs: parseHours(goalText), workDays, holidayZone }
+  const draft: Settings = {
+    weeklyGoalMs: parseHours(goalText),
+    workDays,
+    holidayZone,
+    autoStartOnOpen,
+  }
   const draftIsValid = Number.isFinite(draft.weeklyGoalMs) && draft.weeklyGoalMs > 0
 
   function toggleDay(day: Weekday) {
     setStatus(null)
     setWorkDays((days) => (days.includes(day) ? days.filter((d) => d !== day) : [...days, day]))
+  }
+
+  /** Saved at once, on top of the stored settings: the other fields keep their own Save button. */
+  async function changeAutoStartOnOpen(enabled: boolean) {
+    setAutoStartOnOpen(enabled)
+    await settings.save({ ...(await settings.get()), autoStartOnOpen: enabled })
   }
 
   async function save() {
@@ -162,7 +175,12 @@ export function SettingsScreen({ settings, workplace }: Props) {
       </Card>
 
       {workplace && <WorkplaceSetting workplace={workplace} />}
-      {workplace && <AutomationHelp url={`${window.location.origin}/?action=start`} />}
+      {workplace && (
+        <AutomationHelp
+          url={`${window.location.origin}/?action=start`}
+          onOpen={{ enabled: autoStartOnOpen, onChange: changeAutoStartOnOpen }}
+        />
+      )}
 
       <ThemeSetting />
     </>

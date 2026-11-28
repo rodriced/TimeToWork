@@ -30,13 +30,19 @@ describe('SettingsScreen', () => {
       weeklyGoalMs: 39 * HOUR,
       workDays: [1, 2, 3, 4],
       holidayZone: 'metropole',
+      autoStartOnOpen: false,
     })
     expect(screen.getByLabelText('Objectif jour').textContent).toBe('9:45')
   })
 
   it('shows the saved settings when reopened (criterion 4)', async () => {
     const { services } = createTestServices(at(9), {
-      settings: { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4], holidayZone: 'metropole' },
+      settings: {
+        weeklyGoalMs: 39 * HOUR,
+        workDays: [1, 2, 3, 4],
+        holidayZone: 'metropole',
+        autoStartOnOpen: false,
+      },
     })
     render(<SettingsScreen settings={services.settings} />)
 
@@ -57,5 +63,17 @@ describe('SettingsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect((await screen.findByRole('alert')).textContent).toMatch(/objectif/i)
+  })
+
+  it('saves the open check as soon as it is switched on', async () => {
+    const { services, settingsRepo } = createTestServices(at(9))
+    render(<SettingsScreen settings={services.settings} workplace={services.workplace} />)
+
+    const toggle = await screen.findByRole('switch', { name: /Vérifier la position/ })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(toggle)
+
+    await waitFor(async () => expect((await settingsRepo.get())?.autoStartOnOpen).toBe(true))
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
   })
 })

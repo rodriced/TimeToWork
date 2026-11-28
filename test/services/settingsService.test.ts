@@ -15,6 +15,7 @@ describe('SettingsService', () => {
       weeklyGoalMs: 39 * HOUR,
       workDays: [1, 2, 3, 4] as const,
       holidayZone: 'alsace-moselle' as const,
+      autoStartOnOpen: true,
     }
 
     await service.save({ ...settings, workDays: [4, 1, 3, 2] })
@@ -41,5 +42,11 @@ describe('SettingsService', () => {
     const legacy = { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4, 5] } as unknown as Settings
     const service = createSettingsService(createInMemorySettingsRepository(legacy))
     expect((await service.get()).holidayZone).toBe('metropole')
+  })
+
+  it('keeps the open check off for settings saved before it existed', async () => {
+    const legacy = { weeklyGoalMs: 39 * HOUR, workDays: [1, 2, 3, 4, 5] } as unknown as Settings
+    const service = createSettingsService(createInMemorySettingsRepository(legacy))
+    expect((await service.get()).autoStartOnOpen).toBe(false)
   })
 })

@@ -21,6 +21,7 @@ describe('DexieSettingsRepository', () => {
       weeklyGoalMs: 39 * HOUR,
       workDays: [1, 2, 3, 4] as const,
       holidayZone: 'alsace-moselle' as const,
+      autoStartOnOpen: false,
     }
     await createDexieSettingsRepository(first).save({ ...settings, workDays: [1, 2, 3, 4] })
     first.close()

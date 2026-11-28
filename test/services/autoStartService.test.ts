@@ -3,6 +3,7 @@ import { createAutoStartService } from '@/services/autoStartService'
 import { distanceM } from '@/services/geo'
 import { createHolidayService } from '@/services/holidayService'
 import type { HalfDayEntry } from '@/services/models/halfDay'
+import { DEFAULT_SETTINGS, type Settings } from '@/services/models/settings'
 import type { Coordinates } from '@/services/models/workplace'
 import type { WorkPeriod } from '@/services/models/workPeriod'
 import {
@@ -26,22 +27,23 @@ function setup({
   periods = [],
   halfDays = [],
   workplace = OFFICE,
+  settings = DEFAULT_SETTINGS,
 }: {
   now?: number
   position?: Coordinates
   periods?: Omit<WorkPeriod, 'id'>[]
   halfDays?: HalfDayEntry[]
   workplace?: typeof OFFICE | null
+  settings?: Settings
 } = {}) {
   const periodRepo = createInMemoryWorkPeriodRepository(periods)
+  const settingsRepo = createInMemorySettingsRepository(settings)
   const service = createAutoStartService({
     periods: periodRepo,
+    settings: settingsRepo,
     workplace: createInMemoryWorkplaceRepository(workplace ?? undefined),
     halfDays: createInMemoryHalfDayRepository(halfDays),
-    holidays: createHolidayService(
-      createFakeHolidayRepository(),
-      createInMemorySettingsRepository(),
-    ),
+    holidays: createHolidayService(createFakeHolidayRepository(), settingsRepo),
     location: createFakeLocation(position),
     clock: createFakeClock(now),
   })
@@ -111,5 +113,37 @@ describe('AutoStartService', () => {
   it('reports a missing workplace', async () => {
     const { service } = setup({ workplace: null })
     expect((await service.autoStart()).kind).toBe('no-workplace')
+  })
+})
+
+describe('AutoStartService.autoStartOnOpen (iOS: check when the app is opened)', () => {
+  const ON = { ...DEFAULT_SETTINGS, autoStartOnOpen: true }
+
+  it('does nothing while the setting is off', async () => {
+    const { service, periodRepo } = setup()
+    expect((await service.autoStartOnOpen()).kind).toBe('disabled')
+    expect(periodRepo.all()).toEqual([])
+  })
+
+  it('starts a period on the first opening of a work day at work', async () => {
+    const { service, periodRepo } = setup({ settings: ON })
+    expect((await service.autoStartOnOpen()).kind).toBe('started')
+    expect(periodRepo.all()).toHaveLength(1)
+  })
+
+  it('does not restart after a period was already recorded today', async () => {
+    const { service, periodRepo } = setup({
+      now: at(13, 30),
+      settings: ON,
+      periods: [{ startedAt: at(8, 30), endedAt: at(12) }],
+    })
+    expect((await service.autoStartOnOpen()).kind).toBe('already-worked-today')
+    expect(periodRepo.all()).toHaveLength(1)
+  })
+
+  it('does not start on a day that is not worked', async () => {
+    const { service, periodRepo } = setup({ now: at(9, 0, 0, 28), settings: ON }) // Saturday
+    expect((await service.autoStartOnOpen()).kind).toBe('not-a-work-day')
+    expect(periodRepo.all()).toEqual([])
   })
 })

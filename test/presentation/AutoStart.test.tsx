@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AppShell } from '@/presentation/AppShell'
 import { AutomationHelp } from '@/presentation/AutomationHelp'
+import { DEFAULT_SETTINGS } from '@/services/models/settings'
 import { at } from '../helpers/fakes'
 import { createTestServices } from '../helpers/services'
 
@@ -59,6 +60,55 @@ describe('Auto start (app opened with ?action=start)', () => {
     render(<AutomationHelp url="https://example.test/?action=start" />)
     expect(screen.getByText('https://example.test/?action=start')).toBeTruthy()
     expect(screen.getByText(/Raccourcis/)).toBeTruthy()
+    expect(screen.getByText(/Afficher une notification/)).toBeTruthy()
     expect(screen.getByText(/MacroDroid/)).toBeTruthy()
+  })
+})
+
+describe('Auto start when the app is opened (setting on, for iOS)', () => {
+  afterEach(() => cleanup())
+  const ON = { ...DEFAULT_SETTINGS, autoStartOnOpen: true }
+
+  function renderOnOpen(options: Parameters<typeof createTestServices>[1]) {
+    const result = createTestServices(at(8, 45), {
+      workplace: OFFICE,
+      position: AT_OFFICE,
+      ...options,
+    })
+    render(<AppShell services={result.services} />)
+    return result
+  }
+
+  it('starts a period when the app is launched at work', async () => {
+    const { periodRepo } = renderOnOpen({ settings: ON })
+
+    expect((await screen.findByRole('status')).textContent).toMatch(/démarrée automatiquement/)
+    expect(periodRepo.all()).toHaveLength(1)
+  })
+
+  it('does nothing when the setting is off', async () => {
+    const { periodRepo } = renderOnOpen({})
+
+    await screen.findByRole('button', { name: 'Démarrer' })
+    expect(periodRepo.all()).toEqual([])
+    expect(screen.queryByText(/démarrée automatiquement/)).toBeNull()
+  })
+
+  it('stays silent when it does not start', async () => {
+    renderOnOpen({ settings: ON, position: FAR_AWAY })
+
+    await screen.findByRole('button', { name: 'Démarrer' })
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('checks again when the app comes back to the foreground', async () => {
+    const { periodRepo, location } = renderOnOpen({ settings: ON, position: FAR_AWAY })
+    await screen.findByRole('button', { name: 'Démarrer' })
+
+    location.current = AT_OFFICE
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+
+    await waitFor(() => expect(periodRepo.all()).toHaveLength(1))
+    await screen.findByRole('button', { name: 'Arrêter' })
   })
 })
