@@ -9,6 +9,7 @@ import { createDexieWorkPeriodRepository } from '@/data/dexieWorkPeriodRepositor
 import { createDexieWorkplaceRepository } from '@/data/dexieWorkplaceRepository'
 import { createGeoplateformeGeocoder } from '@/data/geoplateformeGeocoder'
 import { systemClock } from '@/data/systemClock'
+import { createAutoStartService } from '@/services/autoStartService'
 import { createBalanceService } from '@/services/balanceService'
 import { createHalfDayService } from '@/services/halfDayService'
 import { createHolidayService } from '@/services/holidayService'
@@ -27,6 +28,7 @@ export type { Half, HalfDayEntry, HalfDayType } from '@/services/models/halfDay'
 export type { Holiday, HolidayZone } from '@/services/models/holiday'
 export type { Coordinates, Workplace } from '@/services/models/workplace'
 export type { WorkplaceService } from '@/services/workplaceService'
+export type { AutoStartResult, AutoStartService } from '@/services/autoStartService'
 export type { HalfDayService, MonthCalendar } from '@/services/halfDayService'
 export type { TodaySummary, WorkTimerService } from '@/services/workTimerService'
 export { dayGoalMs, halfDayGoalMs } from '@/services/balance'
@@ -40,6 +42,7 @@ const workPeriods = createDexieWorkPeriodRepository(db)
 const settings = createDexieSettingsRepository(db)
 const halfDays = createDexieHalfDayRepository(db)
 const holidays = createHolidayService(createApiHolidayRepository(db), settings)
+const workplaceRepo = createDexieWorkplaceRepository(db)
 
 export const services = {
   timer: createWorkTimerService(workPeriods, systemClock),
@@ -47,9 +50,13 @@ export const services = {
   settings: createSettingsService(settings),
   periods: createPeriodService(workPeriods, systemClock),
   halfDays: createHalfDayService(halfDays, holidays, systemClock),
-  workplace: createWorkplaceService(
-    createDexieWorkplaceRepository(db),
-    createGeoplateformeGeocoder(),
-    browserLocation,
-  ),
+  workplace: createWorkplaceService(workplaceRepo, createGeoplateformeGeocoder(), browserLocation),
+  autoStart: createAutoStartService({
+    periods: workPeriods,
+    workplace: workplaceRepo,
+    halfDays,
+    holidays,
+    location: browserLocation,
+    clock: systemClock,
+  }),
 }

@@ -69,10 +69,10 @@ Dans les réglages, je définis mon lieu de travail par une adresse, ma position
 
 Une automatisation du téléphone (Raccourcis iOS, MacroDroid/Tasker Android) ouvre l'app avec l'action « démarrer ». L'app vérifie ma position et démarre la période. Un écran explique comment créer l'automatisation.
 
-- [ ] Étant donné que je suis dans le rayon du lieu de travail, quand l'app est ouverte avec l'action « démarrer », alors une période démarre.
-- [ ] Étant donné une période déjà en cours, quand l'app est ouverte avec l'action « démarrer », alors rien ne change (pas de doublon).
-- [ ] Étant donné que je suis hors du rayon, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
-- [ ] Étant donné un jour marqué télétravail ou absence, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
+- [x] Étant donné que je suis dans le rayon du lieu de travail, quand l'app est ouverte avec l'action « démarrer », alors une période démarre.
+- [x] Étant donné une période déjà en cours, quand l'app est ouverte avec l'action « démarrer », alors rien ne change (pas de doublon).
+- [x] Étant donné que je suis hors du rayon, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
+- [x] Étant donné un jour marqué télétravail ou absence, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
 
 ## Décisions
 

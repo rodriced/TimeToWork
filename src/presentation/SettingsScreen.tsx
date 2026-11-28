@@ -5,6 +5,7 @@ import { Button } from '@/presentation/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
 import { Input } from '@/presentation/components/ui/input'
 import { Label } from '@/presentation/components/ui/label'
+import { AutomationHelp } from '@/presentation/AutomationHelp'
 import { ThemeSetting } from '@/presentation/ThemeSetting'
 import { WorkplaceSetting } from '@/presentation/WorkplaceSetting'
 
@@ -161,6 +162,7 @@ export function SettingsScreen({ settings, workplace }: Props) {
       </Card>
 
       {workplace && <WorkplaceSetting workplace={workplace} />}
+      {workplace && <AutomationHelp url={`${window.location.origin}/?action=start`} />}
 
       <ThemeSetting />
     </>

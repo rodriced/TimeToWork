@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, Scale, Settings as SettingsIcon, Timer } from 'lucide-react'
 import type {
+  AutoStartResult,
+  AutoStartService,
   BalanceService,
   HalfDayService,
   PeriodService,
@@ -8,6 +10,7 @@ import type {
   WorkTimerService,
   WorkplaceService,
 } from '@/services'
+import { AutoStartBanner } from '@/presentation/AutoStartBanner'
 import { BalanceScreen } from '@/presentation/BalanceScreen'
 import { BottomNav, type NavItem } from '@/presentation/BottomNav'
 import { CalendarScreen } from '@/presentation/CalendarScreen'
@@ -21,7 +24,11 @@ export type AppServices = {
   periods: PeriodService
   halfDays: HalfDayService
   workplace: WorkplaceService
+  autoStart: AutoStartService
 }
+
+/** Action passed in the URL by a phone automation (`/?action=start`). */
+export type AppAction = 'start'
 
 type Tab = 'today' | 'calendar' | 'balance' | 'settings'
 
@@ -32,13 +39,30 @@ const NAV: NavItem<Tab>[] = [
   { id: 'settings', label: 'Réglages', icon: SettingsIcon },
 ]
 
-export function AppShell({ services }: { services: AppServices }) {
+type Props = { services: AppServices; initialAction?: AppAction }
+
+export function AppShell({ services, initialAction }: Props) {
   const [tab, setTab] = useState<Tab>('today')
+  const [autoStart, setAutoStart] = useState<AutoStartResult | null>(null)
+  const actionHandled = useRef(false)
+
+  useEffect(() => {
+    // Ref guard: run once even when StrictMode replays effects.
+    if (initialAction !== 'start' || actionHandled.current) return
+    actionHandled.current = true
+    services.autoStart.autoStart().then(setAutoStart)
+  }, [initialAction, services])
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <main className="flex flex-1 flex-col gap-6 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
-        {tab === 'today' && <TodayScreen services={services} />}
+        {autoStart && tab === 'today' && (
+          <AutoStartBanner result={autoStart} onClose={() => setAutoStart(null)} />
+        )}
+        {tab === 'today' && (
+          // Remount after an auto start so the cards show the new period.
+          <TodayScreen key={autoStart?.kind ?? 'none'} services={services} />
+        )}
         {tab === 'calendar' && <CalendarScreen halfDays={services.halfDays} />}
         {tab === 'balance' && <BalanceScreen balance={services.balance} />}
         {tab === 'settings' && (

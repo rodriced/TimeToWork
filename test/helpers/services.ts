@@ -1,4 +1,5 @@
 import type { AppServices } from '@/presentation/AppShell'
+import { createAutoStartService } from '@/services/autoStartService'
 import { createBalanceService } from '@/services/balanceService'
 import { createHalfDayService } from '@/services/halfDayService'
 import { createHolidayService } from '@/services/holidayService'
@@ -52,6 +53,14 @@ export function createTestServices(
     periods: createPeriodService(periodRepo, clock),
     halfDays: createHalfDayService(halfDayRepo, holidays, clock),
     workplace: createWorkplaceService(workplaceRepo, createFakeGeocoder(), location),
+    autoStart: createAutoStartService({
+      periods: periodRepo,
+      workplace: workplaceRepo,
+      halfDays: halfDayRepo,
+      holidays,
+      location,
+      clock,
+    }),
   }
   return { clock, periodRepo, settingsRepo, halfDayRepo, workplaceRepo, location, services }
 }
