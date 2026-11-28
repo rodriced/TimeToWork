@@ -1,8 +1,10 @@
+import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
 import type { Clock } from '@/services/ports/clock'
+import type { SettingsRepository } from '@/services/ports/settingsRepository'
 import type { WorkPeriodRepository } from '@/services/ports/workPeriodRepository'
 
-/** 30 Nov 2026 (a Monday), local time. */
+/** 30 Nov 2026 (a Monday), local time. `day` overflows into December: 31 = 1 Dec, 35 = 5 Dec. */
 export function at(hours: number, minutes = 0, seconds = 0, day = 30): number {
   return new Date(2026, 10, day, hours, minutes, seconds).getTime()
 }
@@ -20,6 +22,16 @@ export function createFakeClock(start: number): FakeClock {
     },
     advance(ms: number) {
       this.current += ms
+    },
+  }
+}
+
+export function createInMemorySettingsRepository(initial?: Settings): SettingsRepository {
+  let stored = initial && structuredClone(initial)
+  return {
+    get: async () => stored && structuredClone(stored),
+    save: async (settings) => {
+      stored = structuredClone(settings)
     },
   }
 }

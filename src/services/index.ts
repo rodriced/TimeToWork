@@ -1,15 +1,27 @@
 // Composition root: wires data implementations into services.
 // The presentation layer imports services from here only.
 import { db } from '@/data/db'
+import { createDexieSettingsRepository } from '@/data/dexieSettingsRepository'
 import { createDexieWorkPeriodRepository } from '@/data/dexieWorkPeriodRepository'
 import { systemClock } from '@/data/systemClock'
+import { createBalanceService } from '@/services/balanceService'
+import { createSettingsService } from '@/services/settingsService'
 import { createWorkTimerService } from '@/services/workTimerService'
 
+export type { Settings, Weekday } from '@/services/models/settings'
 export type { WorkPeriod } from '@/services/models/workPeriod'
+export type { BalanceService, WeekSummary } from '@/services/balanceService'
+export type { SettingsService } from '@/services/settingsService'
 export type { TodaySummary, WorkTimerService } from '@/services/workTimerService'
-export { formatClock, formatDuration } from '@/services/workTime'
+export { dayGoalMs, halfDayGoalMs } from '@/services/balance'
+export { SettingsError } from '@/services/settingsService'
+export { formatClock, formatDuration, formatSignedDuration } from '@/services/workTime'
 
-export const workTimerService = createWorkTimerService(
-  createDexieWorkPeriodRepository(db),
-  systemClock,
-)
+const workPeriods = createDexieWorkPeriodRepository(db)
+const settings = createDexieSettingsRepository(db)
+
+export const services = {
+  timer: createWorkTimerService(workPeriods, systemClock),
+  balance: createBalanceService(workPeriods, settings, systemClock),
+  settings: createSettingsService(settings),
+}

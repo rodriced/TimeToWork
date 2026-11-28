@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { createBalanceService } from '@/services/balanceService'
+import { DEFAULT_SETTINGS } from '@/services/models/settings'
+import {
+  at,
+  createFakeClock,
+  createInMemorySettingsRepository,
+  createInMemoryWorkPeriodRepository,
+  HOUR,
+  MINUTE,
+} from '../helpers/fakes'
+
+/** Mon 30 Nov → Fri 4 Dec 2026: 8 h then 7 h per day = 36 h. */
+const week36 = [8, 7, 7, 7, 7].map((hours, i) => ({
+  startedAt: at(9, 0, 0, 30 + i),
+  endedAt: at(9, 0, 0, 30 + i) + hours * HOUR,
+}))
+
+function setup(now: number, weeklyGoalMs = 35 * HOUR) {
+  const settings = createInMemorySettingsRepository({ ...DEFAULT_SETTINGS, weeklyGoalMs })
+  const periods = createInMemoryWorkPeriodRepository(week36)
+  return createBalanceService(periods, settings, createFakeClock(now))
+}
+
+describe('BalanceService', () => {
+  it('gives +1:00 on Saturday for a 36 h week (criterion 2)', async () => {
+    const week = await setup(at(10, 0, 0, 35)).getWeek()
+    expect(week.balanceMs).toBe(HOUR)
+  })
+
+  it('only counts days up to yesterday; today is shown apart', async () => {
+    // Wednesday 2 Dec at 18:00: Monday +1 h, Tuesday 0; Wednesday (7 h) is today.
+    const week = await setup(at(18, 0, 0, 32)).getWeek()
+    expect(week.balanceMs).toBe(HOUR)
+    expect(week.today).toEqual({ workedMs: 7 * HOUR, goalMs: 7 * HOUR })
+  })
+
+  it('uses the saved goal: 39 h gives 7:48 per day and −3:00 (criterion 3)', async () => {
+    const week = await setup(at(10, 0, 0, 35), 39 * HOUR).getWeek()
+    expect(week.balanceMs).toBe(-3 * HOUR)
+    expect(week.dayGoalMs).toBe(7 * HOUR + 48 * MINUTE)
+  })
+})

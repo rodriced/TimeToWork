@@ -1,0 +1,13 @@
+/** Day of week as returned by `Date.getDay()`: 0 = Sunday … 6 = Saturday. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+export type Settings = {
+  weeklyGoalMs: number
+  /** Worked days of the week; the number of days is its length. */
+  workDays: Weekday[]
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  weeklyGoalMs: 35 * 60 * 60 * 1000,
+  workDays: [1, 2, 3, 4, 5],
+}

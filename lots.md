@@ -16,10 +16,10 @@ J'ouvre l'app et j'appuie sur « Démarrer ». Un compteur tourne. J'appuie sur 
 
 Dans les réglages, je saisis mon objectif hebdomadaire et mon nombre de jours travaillés. L'écran principal affiche mon solde de la semaine : heures en plus ou en moins.
 
-- [ ] Étant donné un objectif de 35 h sur 5 jours, quand je consulte mes réglages, alors l'objectif jour affiché est 7:00 et la demi-journée 3:30.
-- [ ] Étant donné une semaine terminée avec 36 h travaillées, quand je consulte le solde de la semaine, alors il affiche +1:00.
-- [ ] Étant donné un objectif modifié de 35 h à 39 h, quand je reviens sur l'écran principal, alors le solde est recalculé avec 7:48 par jour.
-- [ ] Étant donné des réglages enregistrés, quand je ferme puis rouvre l'app, alors ils sont conservés.
+- [x] Étant donné un objectif de 35 h sur 5 jours, quand je consulte mes réglages, alors l'objectif jour affiché est 7:00 et la demi-journée 3:30.
+- [x] Étant donné une semaine terminée avec 36 h travaillées, quand je consulte le solde de la semaine, alors il affiche +1:00.
+- [x] Étant donné un objectif modifié de 35 h à 39 h, quand je reviens sur l'écran principal, alors le solde est recalculé avec 7:48 par jour.
+- [x] Étant donné des réglages enregistrés, quand je ferme puis rouvre l'app, alors ils sont conservés.
 
 ## Lot 3 · Corriger une période oubliée ou erronée
 

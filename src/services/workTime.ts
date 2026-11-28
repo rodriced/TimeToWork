@@ -32,6 +32,13 @@ export function formatDuration(ms: number): string {
   return `${Math.floor(totalMinutes / 60)}:${pad(totalMinutes % 60)}`
 }
 
+/** Balance: +H:MM / −H:MM (0:00 without sign). */
+export function formatSignedDuration(ms: number): string {
+  const formatted = formatDuration(Math.abs(ms))
+  if (formatted === '0:00') return formatted
+  return `${ms > 0 ? '+' : '−'}${formatted}`
+}
+
 /** Running counter: H:MM:SS (truncated). */
 export function formatClock(ms: number): string {
   const totalSeconds = Math.floor(Math.max(0, ms) / SECOND)
