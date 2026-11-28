@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDb } from '../../src/data/db.ts'
-import { createDexieExampleRepository } from '../../src/data/exampleRepository.ts'
+import { createDb } from '@/data/db'
+import { createDexieExampleRepository } from '@/data/dexieExampleRepository'
 
 describe('DexieExampleRepository', () => {
   const db = createDb('test-example-repository')

@@ -1,4 +1,5 @@
-import type { Example, ExampleRepository } from '../data/exampleRepository.ts'
+import type { Example } from '@/services/models/example'
+import type { ExampleRepository } from '@/services/ports/exampleRepository'
 
 export type ExampleService = {
   getAll(): Promise<Example[]>

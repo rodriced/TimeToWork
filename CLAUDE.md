@@ -2,39 +2,91 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# TimeToWork
+## TimeToWork
 
-Une app de suivi de temps de travail, construit lot par lot.
+Une app de suivi de temps de travail, construite lot par lot. Dépôt **public** : github.com/rodriced/TimeToWork.
 
 ## Avant tout travail
+
 - Lis INTENT.md (produit, règles de calcul du solde, critères d'acceptation).
-- Lis les règles du projet dans .claude/rules/.
+- Lis les règles du projet dans `.claude/rules/` s'il y en a.
 
 ## Commandes
-- `pnpm dev` : lancer l'app.
-- `pnpm build` : typecheck (`tsc -b`) + build PWA dans `dist/`.
+
+- `pnpm dev` : lancer l'app (sans service worker).
+- `pnpm build && pnpm preview` : build PWA dans `dist/` et test avec le service worker actif.
+- `pnpm typecheck` : `tsc -b` (app, config Vite, tests).
 - `pnpm lint` : oxlint.
+- `pnpm format` / `pnpm format:check` : Prettier (sans point-virgule, guillemets simples, 100 colonnes).
 - `pnpm test` : tests unitaires (Vitest, IndexedDB simulée par fake-indexeddb). `pnpm test:watch` en mode watch.
-- Un seul test : `pnpm test test/services/balance.test.ts` ou `pnpm test -t "nom du test"`.
+- Un seul test : `pnpm test test/services/<fichier>.test.ts` ou `pnpm test -t "nom du test"`.
+- `pnpm generate-pwa-assets` : régénère les icônes PWA depuis `public/logo.svg`.
 
 ## Arborescence
-- `src/presentation/` : composants React. N'appelle que `services/`.
+
+- `src/presentation/` : React.
+  - `components/ui/` : composants shadcn.
+  - `lib/utils.ts` : cible de l'alias `utils` de shadcn ; les composants importent `cn` directement depuis le paquet `cn`.
+  - `theme.ts` : gestion clair/sombre.
 - `src/services/` : règles métier et cas d'usage, en TS pur.
-- `src/data/` : accès IndexedDB (Dexie) et API des jours fériés.
-- `test/` : tests `*.test.ts`, même structure par couche que `src/` (`test/services/`, `test/data/`…).
+  - `models/` : types métier.
+  - `ports/` : interfaces des repositories, implémentées par `data/`.
+  - `index.ts` : composition root qui branche les implémentations `data/` dans les services. C'est le seul point d'entrée de la présentation.
+- `src/data/` : implémentations des ports.
+  - `db.ts` : schéma Dexie.
+  - Repositories IndexedDB, API des jours fériés, géolocalisation.
+- `test/` : tests `*.test.ts`, même structure par couche que `src/`. `test/architecture.test.ts` vérifie le sens des dépendances entre couches.
+- `public/` : `logo.svg` (source des icônes) et icônes générées.
+- `design/design-options.html` : référence statique des 3 propositions de design. Non buildée et plus mise à jour ; `src/index.css` fait foi.
 
 ## Architecture
-- PWA Vite + React + TypeScript, 100 % locale : pas de backend, pas de SSR.
-- Trois couches : présentation → service → données. Seule la couche données accède au stockage (IndexedDB) et au réseau (API des jours fériés).
-- Les règles métier (solde, objectifs jour/demi-journée, fériés, démarrage auto) vivent dans la couche service, sans dépendance à React ni au stockage, pour être testables unitairement.
-- Démarrage auto : l'app est ouverte par une automatisation de l'OS avec une action « démarrer ». L'app vérifie la position par rapport au lieu de travail, puis démarre la période (idempotent).
+
+- PWA Vite + React + TypeScript (strict), 100 % locale : pas de backend, pas de SSR.
+- Trois couches, dépendances à sens unique : présentation → services → données.
+  - **Exception** : `data/` peut faire `import type` depuis `services/models` et `services/ports`.
+  - Ce sens est vérifié par `test/architecture.test.ts`.
+- Seule la couche données accède à IndexedDB, au réseau (API des jours fériés) et à la géolocalisation.
+  - **Exception** : la préférence de thème (préférence d'UI, pas une donnée métier) est en `localStorage` dans `presentation/theme.ts`.
+- Les règles métier (solde, objectifs jour/demi-journée, fériés, démarrage auto) vivent dans `services/`, sans dépendance à React ni au stockage. Les services reçoivent leurs ports en paramètre (`createXService(repo)`) et se testent avec des faux.
+- Démarrage auto :
+  - l'app est ouverte par une automatisation de l'OS avec une action « démarrer » dans l'URL, lue par la présentation ;
+  - le service vérifie la position par rapport au lieu de travail, puis démarre la période (idempotent).
+- **Persistance** : ne jamais modifier une `version(n)` Dexie existante. Ajouter `version(n + 1)`, avec `upgrade()` si les données doivent migrer. Les données des utilisateurs doivent survivre aux mises à jour.
+
+## Conventions de code
+
+- Code, noms et commentaires en anglais. Textes de l'UI en français.
+- Imports via l'alias `@/` (→ `src/`), tests compris. Pas d'extension `.ts` dans les imports.
+- Exports nommés, pas d'`export default`.
+- Dates : convention à fixer au lot 1 (proposition : instants en timestamp UTC ms, durées en minutes, jours en `YYYY-MM-DD` local).
+
+## UI : Tailwind v4 + shadcn/ui
+
+- Tailwind v4 via `@tailwindcss/vite`, sans `tailwind.config` : toute la config est dans `src/index.css`.
+- shadcn (base Radix, preset Nova). Ajouter un composant : `pnpm dlx shadcn@latest add <nom>`, puis `pnpm format`.
+- Les composants shadcn sont du code du repo et ont été modifiés. Ne pas utiliser `--overwrite` sans reporter ces changements :
+  - cibles tactiles de 44 px (`h-11` sur button, input, select, tabs) ;
+  - `sonner.tsx` branché sur `theme.ts` au lieu de `next-themes`.
+- Design system : option A « Sobre pro ».
+  - Les tokens sont des variables CSS dans `src/index.css` (`:root` pour le clair, `.dark` pour le sombre).
+  - Utiliser les classes sémantiques (`bg-primary`, `text-muted-foreground`, `text-success`, `bg-day-onsite`…), jamais de couleur en dur.
+  - Types de demi-journée : `day-onsite`, `day-remote`, `day-leave`, `day-rtt`, `day-sick`, `day-other`, `day-holiday`.
+- Thème clair/sombre (classe `.dark` sur `<html>`) :
+  - le choix `light` / `dark` / `system` est mémorisé dans `localStorage` (`ttw-theme`) ;
+  - un script inline dans `index.html` l'applique avant le premier rendu ;
+  - toute modification se fait dans les deux fichiers (`index.html` et `theme.ts`).
+- Mobile : respecter les safe areas (`env(safe-area-inset-*)`, `viewport-fit=cover`).
+- Police Inter servie en local (`@fontsource-variable/inter`), pour fonctionner hors ligne.
 
 ## Git
-- On travaille sur dev. Jamais de commit direct sur main.
-- Un seul commit par lot : feat(lot-N): <titre du lot>.
-- Les PR vont de dev vers main.
-- Les tests passent avant toute PR.
+
+- On travaille sur `dev`. Jamais de commit direct sur `main`. Pas de commit ni de push sans demande.
+- Un seul commit par lot : `feat(lot-N): <titre du lot>`. Hors lot : `chore: …` / `fix: …`.
+- Les PR vont de `dev` vers `main`.
+- Avant toute PR : `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` et `pnpm build` passent.
 
 ## Secrets
-- Les valeurs vont dans .env.local, ignoré par Git. Le repo ne contient que .env.example, sans valeurs.
-- Ne lis jamais .env ni .env.local.
+
+- Le dépôt est public : aucun secret dans un fichier versionné.
+- Les valeurs vont dans `.env.local`, ignoré par Git. Le repo ne contient que `.env.example`, sans valeurs.
+- Ne lis jamais `.env` ni `.env.local`.
