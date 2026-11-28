@@ -1,8 +1,18 @@
-import { balanceBetween, dayGoalMs, dueMs, workedMs } from '@/services/balance'
-import { addDays, dayKeyBounds, startOfWeek, toDayKey } from '@/services/calendar'
-import { DEFAULT_SETTINGS } from '@/services/models/settings'
-import type { Clock } from '@/services/ports/clock'
+import { balanceBetween, dayGoalMs, dueMs, workedMs, type BalanceExtras } from '@/services/balance'
+import {
+  addDays,
+  dayKeyBounds,
+  monthBounds,
+  startOfWeek,
+  toDayKey,
+  toMonthKey,
+  type DayKey,
+  type MonthKey,
+} from '@/services/calendar'
 import type { HolidayService } from '@/services/holidayService'
+import { DEFAULT_SETTINGS, type Settings } from '@/services/models/settings'
+import type { WorkPeriod } from '@/services/models/workPeriod'
+import type { Clock } from '@/services/ports/clock'
 import type { HalfDayRepository } from '@/services/ports/halfDayRepository'
 import type { SettingsRepository } from '@/services/ports/settingsRepository'
 import type { WorkPeriodRepository } from '@/services/ports/workPeriodRepository'
@@ -15,10 +25,31 @@ export type WeekSummary = {
   today: { workedMs: number; goalMs: number }
 }
 
-export type BalanceService = {
-  getWeek(): Promise<WeekSummary>
+export type MonthSummary = {
+  month: MonthKey
+  /** Balance of the month's finished days. */
+  balanceMs: number
+  /** The month's weeks (Monday first), each limited to its days in the month. */
+  weeks: { start: DayKey; balanceMs: number }[]
+  /** Overtime counter: every finished day since the first recorded day. */
+  totalMs: number
 }
 
+export type BalanceService = {
+  currentMonth(): MonthKey
+  getWeek(): Promise<WeekSummary>
+  getMonth(month: MonthKey): Promise<MonthSummary>
+}
+
+type BalanceData = { settings: Settings; periods: WorkPeriod[]; extras: BalanceExtras }
+
+const maxDay = (a: DayKey, b: DayKey) => (a > b ? a : b)
+const minDay = (a: DayKey, b: DayKey) => (a < b ? a : b)
+
+/**
+ * Balances only cover finished days (up to yesterday) and start on the first
+ * recorded day (period or half-day): nothing is owed before the app was used.
+ */
 export function createBalanceService(
   periods: WorkPeriodRepository,
   settingsRepo: SettingsRepository,
@@ -26,23 +57,70 @@ export function createBalanceService(
   holidays: HolidayService,
   clock: Clock,
 ): BalanceService {
+  async function firstRecordedDay(): Promise<DayKey | undefined> {
+    const [period, halfDay] = await Promise.all([periods.getFirst(), halfDays.getFirst()])
+    const days = [period && toDayKey(period.startedAt), halfDay?.day].filter(
+      (day): day is DayKey => day !== undefined,
+    )
+    return days.sort()[0]
+  }
+
+  /** Everything needed to compute balances of the days in [from, to). */
+  async function load(from: DayKey, to: DayKey): Promise<BalanceData> {
+    const [rangeStart] = dayKeyBounds(from)
+    const [rangeEnd] = dayKeyBounds(to)
+    const [settings, rangePeriods, rangeHalfDays, rangeHolidays] = await Promise.all([
+      settingsRepo.get().then((s) => ({ ...DEFAULT_SETTINGS, ...s })),
+      periods.getOverlapping(rangeStart, rangeEnd),
+      halfDays.getBetween(from, to),
+      holidays.getBetween(from, to),
+    ])
+    return {
+      settings,
+      periods: rangePeriods,
+      extras: { halfDays: rangeHalfDays, holidays: rangeHolidays.map((h) => h.day) },
+    }
+  }
+
+  /** Balance of [from, to), clipped to [first recorded day, today). */
+  function balance(data: BalanceData, from: DayKey, to: DayKey, first: DayKey, today: DayKey) {
+    const start = maxDay(from, first)
+    const end = minDay(to, today)
+    return start < end ? balanceBetween(start, end, data.periods, data.settings, data.extras) : 0
+  }
+
   return {
+    currentMonth: () => toMonthKey(toDayKey(clock.now())),
+
     async getWeek() {
       const today = toDayKey(clock.now())
       const monday = startOfWeek(today)
-      const [weekStart] = dayKeyBounds(monday)
-      const [, todayEnd] = dayKeyBounds(today)
-      const [settings, weekPeriods, weekHalfDays, weekHolidays] = await Promise.all([
-        settingsRepo.get().then((s) => ({ ...DEFAULT_SETTINGS, ...s })),
-        periods.getOverlapping(weekStart, todayEnd),
-        halfDays.getBetween(monday, addDays(today, 1)),
-        holidays.getBetween(monday, addDays(today, 1)),
-      ])
-      const extras = { halfDays: weekHalfDays, holidays: weekHolidays.map((h) => h.day) }
+      const [data, first] = await Promise.all([load(monday, addDays(today, 1)), firstRecordedDay()])
       return {
-        balanceMs: balanceBetween(monday, today, weekPeriods, settings, extras),
-        dayGoalMs: dayGoalMs(settings),
-        today: { workedMs: workedMs(today, weekPeriods), goalMs: dueMs(today, settings) },
+        balanceMs: first ? balance(data, monday, today, first, today) : 0,
+        dayGoalMs: dayGoalMs(data.settings),
+        today: { workedMs: workedMs(today, data.periods), goalMs: dueMs(today, data.settings) },
+      }
+    },
+
+    async getMonth(month) {
+      const today = toDayKey(clock.now())
+      const [monthStart, monthEnd] = monthBounds(month)
+      const first = await firstRecordedDay()
+      if (!first) return { month, balanceMs: 0, weeks: [], totalMs: 0 }
+
+      const data = await load(minDay(first, monthStart), maxDay(today, monthEnd))
+      const weeks: MonthSummary['weeks'] = []
+      for (let monday = startOfWeek(monthStart); monday < monthEnd; monday = addDays(monday, 7)) {
+        const start = maxDay(maxDay(monday, monthStart), first)
+        const end = minDay(minDay(addDays(monday, 7), monthEnd), today)
+        if (start < end) weeks.push({ start, balanceMs: balance(data, start, end, first, today) })
+      }
+      return {
+        month,
+        balanceMs: balance(data, monthStart, monthEnd, first, today),
+        weeks,
+        totalMs: balance(data, first, today, first, today),
       }
     },
   }

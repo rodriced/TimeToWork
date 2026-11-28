@@ -55,6 +55,10 @@ export function createInMemoryWorkPeriodRepository(
       const running = periods.find((p) => p.endedAt === null)
       return running && { ...running }
     },
+    getFirst: async () => {
+      const first = [...periods].sort((a, b) => a.startedAt - b.startedAt)[0]
+      return first && { ...first }
+    },
     getById: async (id) => {
       const period = periods.find((p) => p.id === id)
       return period && { ...period }
@@ -98,6 +102,10 @@ export function createInMemoryHalfDayRepository(
     all: () => entries.map((e) => ({ ...e })),
     getBetween: async (from, to) =>
       entries.filter((e) => e.day >= from && e.day < to).map((e) => ({ ...e })),
+    getFirst: async () => {
+      const first = [...entries].sort((a, b) => a.day.localeCompare(b.day))[0]
+      return first && { ...first }
+    },
     set: async (entry) => {
       entries = [...entries.filter((e) => !same(e, entry.day, entry.half)), { ...entry }]
     },

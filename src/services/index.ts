@@ -15,7 +15,7 @@ import { createWorkTimerService } from '@/services/workTimerService'
 
 export type { Settings, Weekday } from '@/services/models/settings'
 export type { WorkPeriod } from '@/services/models/workPeriod'
-export type { BalanceService, WeekSummary } from '@/services/balanceService'
+export type { BalanceService, MonthSummary, WeekSummary } from '@/services/balanceService'
 export type { SettingsService } from '@/services/settingsService'
 export type { DayPeriods, PeriodInput, PeriodService } from '@/services/periodService'
 export type { DayKey, MonthKey } from '@/services/calendar'

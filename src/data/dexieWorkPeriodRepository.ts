@@ -17,6 +17,8 @@ export function createDexieWorkPeriodRepository(db: AppDb): WorkPeriodRepository
 
     getById: (id) => db.workPeriods.get(id),
 
+    getFirst: () => db.workPeriods.orderBy('startedAt').first(),
+
     getOverlapping: (from, to) =>
       db.workPeriods
         .where('startedAt')

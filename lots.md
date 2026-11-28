@@ -52,9 +52,9 @@ Je choisis ma zone (France métropolitaine ou Alsace-Moselle). Les jours férié
 
 L'écran solde affiche le solde de chaque semaine, le cumul du mois et le compteur global depuis le début.
 
-- [ ] Étant donné une semaine à cheval sur deux mois, quand je consulte le solde de chaque mois, alors chaque jour est compté dans son mois.
-- [ ] Étant donné +1 h en semaine 1 et −30 min en semaine 2, quand je consulte le compteur global, alors il affiche +0:30.
-- [ ] Étant donné une correction sur un mois passé, quand je consulte le compteur global, alors il est recalculé.
+- [x] Étant donné une semaine à cheval sur deux mois, quand je consulte le solde de chaque mois, alors chaque jour est compté dans son mois.
+- [x] Étant donné +1 h en semaine 1 et −30 min en semaine 2, quand je consulte le compteur global, alors il affiche +0:30.
+- [x] Étant donné une correction sur un mois passé, quand je consulte le compteur global, alors il est recalculé.
 
 ## Lot 7 · Définir mon lieu de travail
 
