@@ -1,0 +1,81 @@
+# Lots · TimeToWork
+
+Chaque lot est un parcours utilisateur de bout en bout : écran → règles métier → base. Les lots se font dans l'ordre ; chacun ne dépend que des précédents.
+
+## Lot 1 · Démarrer et arrêter une période de travail
+
+J'ouvre l'app et j'appuie sur « Démarrer ». Un compteur tourne. J'appuie sur « Arrêter » et la période est enregistrée ; je vois le total travaillé aujourd'hui.
+
+- [x] Étant donné aucune période en cours, quand j'appuie sur « Démarrer », alors une période démarre à l'heure actuelle et le compteur tourne.
+- [x] Étant donné une période en cours, quand j'appuie sur « Arrêter », alors la période est close et sa durée s'ajoute au total du jour.
+- [x] Étant donné une période en cours, quand je ferme puis rouvre l'app, alors la période est toujours en cours avec la bonne durée écoulée.
+- [x] Étant donné deux périodes terminées aujourd'hui (2 h et 1 h 30), quand j'ouvre l'app, alors le total du jour affiche 3:30.
+- [x] Étant donné une période en cours, quand je regarde l'écran, alors « Démarrer » n'est pas proposé (une seule période en cours à la fois).
+
+## Lot 2 · Régler mon objectif et voir mon solde de la semaine
+
+Dans les réglages, je saisis mon objectif hebdomadaire et mon nombre de jours travaillés. L'écran principal affiche mon solde de la semaine : heures en plus ou en moins.
+
+- [ ] Étant donné un objectif de 35 h sur 5 jours, quand je consulte mes réglages, alors l'objectif jour affiché est 7:00 et la demi-journée 3:30.
+- [ ] Étant donné une semaine terminée avec 36 h travaillées, quand je consulte le solde de la semaine, alors il affiche +1:00.
+- [ ] Étant donné un objectif modifié de 35 h à 39 h, quand je reviens sur l'écran principal, alors le solde est recalculé avec 7:48 par jour.
+- [ ] Étant donné des réglages enregistrés, quand je ferme puis rouvre l'app, alors ils sont conservés.
+
+## Lot 3 · Corriger une période oubliée ou erronée
+
+J'ouvre un jour passé, je vois ses périodes et je peux en ajouter, en modifier ou en supprimer. Le total du jour et le solde se mettent à jour.
+
+- [ ] Étant donné un jour où j'ai oublié d'arrêter, quand je corrige l'heure de fin, alors la durée, le total du jour et le solde de la semaine sont recalculés.
+- [ ] Étant donné un jour sans période, quand j'ajoute une période de 9:00 à 12:30, alors elle est enregistrée et le jour affiche 3:30.
+- [ ] Étant donné une période, quand je la supprime, alors elle disparaît et les totaux sont recalculés.
+- [ ] Étant donné une saisie avec une fin avant le début, ou qui chevauche une autre période, quand je valide, alors elle est refusée avec un message.
+
+## Lot 4 · Planifier mes demi-journées dans le calendrier
+
+J'ouvre la vue mois et j'attribue un type à une demi-journée, passée ou future : sur place, télétravail, congés, RTT, maladie, autre. Les absences comptent comme du temps dû dans le solde.
+
+- [ ] Étant donné la vue mois, quand je l'ouvre, alors chaque demi-journée renseignée affiche la couleur de son type.
+- [ ] Étant donné une demi-journée future marquée RTT, quand je ferme puis rouvre l'app, alors elle est toujours marquée RTT.
+- [ ] Étant donné une demi-journée de RTT et 3 h 30 travaillées le même jour (objectif 35 h / 5 j), quand je consulte le solde du jour, alors il est de 0.
+- [ ] Étant donné une journée entière de congés, quand je consulte le solde de la semaine, alors elle compte pour 7 h.
+
+## Lot 5 · Voir les jours fériés dans mon calendrier
+
+Je choisis ma zone (France métropolitaine ou Alsace-Moselle). Les jours fériés sont récupérés depuis l'API officielle, apparaissent dans le calendrier et comptent comme absences.
+
+- [ ] Étant donné la zone métropole, quand j'ouvre le mois de mai, alors le 1er, le 8 et l'Ascension sont marqués fériés.
+- [ ] Étant donné la zone Alsace-Moselle, quand j'ouvre avril et décembre, alors le Vendredi saint et le 26 décembre sont aussi marqués fériés.
+- [ ] Étant donné un jour férié en semaine, quand je consulte le solde de la semaine, alors il compte pour 7 h.
+- [ ] Étant donné des fériés déjà récupérés, quand j'ouvre le calendrier hors connexion, alors ils restent affichés.
+
+## Lot 6 · Suivre mon solde du mois et mon compteur d'heures sup
+
+L'écran solde affiche le solde de chaque semaine, le cumul du mois et le compteur global depuis le début.
+
+- [ ] Étant donné une semaine à cheval sur deux mois, quand je consulte le solde de chaque mois, alors chaque jour est compté dans son mois.
+- [ ] Étant donné +1 h en semaine 1 et −30 min en semaine 2, quand je consulte le compteur global, alors il affiche +0:30.
+- [ ] Étant donné une correction sur un mois passé, quand je consulte le compteur global, alors il est recalculé.
+
+## Lot 7 · Définir mon lieu de travail
+
+Dans les réglages, je définis mon lieu de travail par une adresse, ma position actuelle ou des coordonnées GPS, et un rayon. Il est enregistré pour le démarrage auto.
+
+- [ ] Étant donné ma position actuelle, quand je choisis « Utiliser ma position », alors ses coordonnées sont enregistrées comme lieu de travail.
+- [ ] Étant donné une adresse saisie, quand je valide, alors elle est convertie en coordonnées et enregistrée.
+- [ ] Étant donné un rayon négatif ou nul, quand je valide, alors la saisie est refusée.
+- [ ] Étant donné un lieu enregistré, quand je ferme puis rouvre l'app, alors il est toujours là.
+
+## Lot 8 · Démarrer automatiquement en arrivant au travail
+
+Une automatisation du téléphone (Raccourcis iOS, MacroDroid/Tasker Android) ouvre l'app avec l'action « démarrer ». L'app vérifie ma position et démarre la période. Un écran explique comment créer l'automatisation.
+
+- [ ] Étant donné que je suis dans le rayon du lieu de travail, quand l'app est ouverte avec l'action « démarrer », alors une période démarre.
+- [ ] Étant donné une période déjà en cours, quand l'app est ouverte avec l'action « démarrer », alors rien ne change (pas de doublon).
+- [ ] Étant donné que je suis hors du rayon, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
+- [ ] Étant donné un jour marqué télétravail ou absence, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
+
+## Points à trancher pendant les lots
+
+- **Lot 1** : convention des dates (proposition dans CLAUDE.md). Supprimer l'exemple `example*`.
+- **Lot 2** : quels jours de la semaine sont travaillés ? INTENT ne donne qu'un nombre. Proposition : lundi → vendredi par défaut, choix des jours dans les réglages.
+- **Lot 7** : convertir une adresse en coordonnées demande une API externe (API Adresse officielle, `api-adresse.data.gouv.fr`, à vérifier). Repli possible : « Utiliser ma position » + GPS uniquement.

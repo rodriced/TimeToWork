@@ -35,7 +35,7 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 - `src/data/` : implémentations des ports.
   - `db.ts` : schéma Dexie.
   - Repositories IndexedDB, API des jours fériés, géolocalisation.
-- `test/` : tests `*.test.ts`, même structure par couche que `src/`. `test/architecture.test.ts` vérifie le sens des dépendances entre couches.
+- `test/` : tests `*.test.ts(x)`, même structure par couche que `src/`. `test/architecture.test.ts` vérifie le sens des dépendances entre couches. `test/helpers/fakes.ts` : faux repository en mémoire, fausse horloge. Les tests de composants (`test/presentation/`) commencent par `// @vitest-environment happy-dom` et utilisent Testing Library ; le service est passé en prop à l'écran.
 - `public/` : `logo.svg` (source des icônes) et icônes générées.
 - `design/design-options.html` : référence statique des 3 propositions de design. Non buildée et plus mise à jour ; `src/index.css` fait foi.
 
@@ -58,7 +58,12 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 - Code, noms et commentaires en anglais. Textes de l'UI en français.
 - Imports via l'alias `@/` (→ `src/`), tests compris. Pas d'extension `.ts` dans les imports.
 - Exports nommés, pas d'`export default`.
-- Dates : convention à fixer au lot 1 (proposition : instants en timestamp UTC ms, durées en minutes, jours en `YYYY-MM-DD` local).
+- Dates :
+  - instants en timestamp epoch ms (`number`), durées en ms ;
+  - un jour est l'intervalle local `[minuit, minuit suivant)` (`localDayBounds`) ;
+  - une période qui passe minuit compte pour chaque jour au prorata ;
+  - affichage : total en `H:MM` (`formatDuration`), compteur en `H:MM:SS` (`formatClock`) ;
+  - l'heure courante vient du port `Clock` (`data/systemClock.ts` en prod, faux en test). Jamais `Date.now()` dans les services.
 
 ## UI : Tailwind v4 + shadcn/ui
 
