@@ -74,8 +74,16 @@ Une automatisation du téléphone (Raccourcis iOS, MacroDroid/Tasker Android) ou
 - [ ] Étant donné que je suis hors du rayon, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
 - [ ] Étant donné un jour marqué télétravail ou absence, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
 
-## Points à trancher pendant les lots
+## Décisions
 
-- **Lot 1** : convention des dates (proposition dans CLAUDE.md). Supprimer l'exemple `example*`.
-- **Lot 2** : quels jours de la semaine sont travaillés ? INTENT ne donne qu'un nombre. Proposition : lundi → vendredi par défaut, choix des jours dans les réglages.
-- **Lot 7** : convertir une adresse en coordonnées demande une API externe (API Adresse officielle, `api-adresse.data.gouv.fr`, à vérifier). Repli possible : « Utiliser ma position » + GPS uniquement.
+- **Dates** (lot 1) : instants en epoch ms, jour local `[minuit, minuit)`, période à cheval sur minuit répartie (détail dans CLAUDE.md).
+- **Jours travaillés** (lot 2) : choisis par cases à cocher dans les réglages, lundi → vendredi par défaut. Le nombre de jours = jours cochés.
+- **Journée en cours** (lots 2, 6) : les soldes couvrent les jours terminés (jusqu'à hier) ; aujourd'hui est affiché à part (travaillé / objectif du jour).
+- **Chevauchement** (lot 3) : une période qui chevauche une autre est refusée.
+- **Types de demi-journée** (lot 4) : seules les absences (congés, RTT, maladie, autre) créditent l'objectif d'une demi-journée ; sur place et télétravail ne créditent rien.
+- **Fériés** (lot 5) : un férié sur un jour non travaillé ne compte pas.
+- **Compteur global** (lot 6) : démarre au premier jour saisi (période ou demi-journée).
+- **Adresse** (lot 7) : conversion via l'API Adresse officielle, en plus de « Utiliser ma position » et des coordonnées GPS.
+- **Démarrage auto** (lot 8) : URL `/?action=start` ; matin avant 13:00, après-midi ensuite.
+- **Navigation** : onglets en bas (Aujourd'hui, Calendrier, Solde, Réglages).
+- **Thème** : choix Clair / Sombre / Système dans les réglages (lot 2).
