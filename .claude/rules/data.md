@@ -14,5 +14,5 @@ paths:
 ## Comment vérifier
 
 - `pnpm test test/data` : tous les tests passent (IndexedDB simulée par fake-indexeddb).
-- `grep -rln "dexie" src --exclude-dir=data` : aucun résultat.
+- `grep -rlnE "from ['\"]dexie['\"]" src --exclude-dir=data` : aucun résultat.
 - `pnpm test test/architecture.test.ts` : seulement des `import type` vers `services/`.
