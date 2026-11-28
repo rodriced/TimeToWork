@@ -27,15 +27,22 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 - `src/presentation/` : React.
   - `components/ui/` : composants shadcn.
   - `lib/utils.ts` : cible de l'alias `utils` de shadcn ; les composants importent `cn` directement depuis le paquet `cn`.
+  - `AppShell.tsx` : onglets (Aujourd'hui, Calendrier, Solde, Réglages) ; reçoit les services en prop (`AppServices`) et les passe aux écrans. `App.tsx` branche les vrais services et lit `?action=start`.
+  - `format.ts`, `dayTypes.ts` : formats de dates FR, libellés et classes de couleur des types de demi-journée.
   - `theme.ts` : gestion clair/sombre.
 - `src/services/` : règles métier et cas d'usage, en TS pur.
   - `models/` : types métier.
   - `ports/` : interfaces des repositories, implémentées par `data/`.
+  - Calculs purs : `calendar.ts` (jours, semaines, mois), `workTime.ts` (durées, formats), `balance.ts` (objectifs, crédits d'absence et de férié, soldes), `geo.ts` (distance).
+  - Services : `workTimerService` (démarrer/arrêter), `periodService` (corrections), `settingsService`, `balanceService` (semaine, mois, compteur), `halfDayService` (calendrier), `holidayService`, `workplaceService`, `autoStartService`.
   - `index.ts` : composition root qui branche les implémentations `data/` dans les services. C'est le seul point d'entrée de la présentation.
 - `src/data/` : implémentations des ports.
   - `db.ts` : schéma Dexie.
-  - Repositories IndexedDB, API des jours fériés, géolocalisation.
-- `test/` : tests `*.test.ts(x)`, même structure par couche que `src/`. `test/architecture.test.ts` vérifie le sens des dépendances entre couches. `test/helpers/fakes.ts` : faux repository en mémoire, fausse horloge. Les tests de composants (`test/presentation/`) commencent par `// @vitest-environment happy-dom` et utilisent Testing Library ; le service est passé en prop à l'écran.
+  - Repositories IndexedDB (`dexie*Repository.ts`), horloge système.
+  - `apiHolidayRepository.ts` : `calendrier.api.gouv.fr`, une année récupérée une fois puis servie depuis IndexedDB (hors ligne).
+  - `geoplateformeGeocoder.ts` : adresse → coordonnées via `data.geopf.fr/geocodage` (successeur de l'API Adresse).
+  - `browserLocation.ts` : API Geolocation du navigateur.
+- `test/` : tests `*.test.ts(x)`, même structure par couche que `src/`. `test/architecture.test.ts` vérifie le sens des dépendances entre couches. `test/helpers/fakes.ts` : faux repositories en mémoire, fausse horloge, faux géocodeur et fausse position ; `test/helpers/holidays.ts` : réponses de l'API des fériés 2026 ; `test/helpers/services.ts` : `createTestServices()` branche les vrais services sur ces faux pour les tests d'écrans. Les tests de composants (`test/presentation/`) commencent par `// @vitest-environment happy-dom` et utilisent Testing Library ; le service est passé en prop à l'écran.
 - `public/` : `logo.svg` (source des icônes) et icônes générées.
 - `design/design-options.html` : référence statique des 3 propositions de design. Non buildée et plus mise à jour ; `src/index.css` fait foi.
 
@@ -50,7 +57,9 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 - Les règles métier (solde, objectifs jour/demi-journée, fériés, démarrage auto) vivent dans `services/`, sans dépendance à React ni au stockage. Les services reçoivent leurs ports en paramètre (`createXService(repo)`) et se testent avec des faux.
 - Démarrage auto :
   - l'app est ouverte par une automatisation de l'OS avec une action « démarrer » dans l'URL, lue par la présentation ;
-  - le service vérifie la position par rapport au lieu de travail, puis démarre la période (idempotent).
+  - le service vérifie la position par rapport au lieu de travail, puis démarre la période (idempotent) ;
+  - iOS ne peut pas ouvrir l'app depuis une URL : réglage `autoStartOnOpen`, vérification à l'ouverture (`autoStartOnOpen()`).
+- **Soldes** : règles de calcul dans `lots.md` (section Décisions) : jours terminés seulement (jusqu'à hier), à partir du premier jour saisi ; absences et fériés créditent l'objectif sur les jours travaillés.
 - **Persistance** : ne jamais modifier une `version(n)` Dexie existante. Ajouter `version(n + 1)`, avec `upgrade()` si les données doivent migrer. Les données des utilisateurs doivent survivre aux mises à jour.
 
 ## Conventions de code

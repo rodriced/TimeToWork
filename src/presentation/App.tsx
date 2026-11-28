@@ -1,11 +1,16 @@
-import { workTimerService } from '@/services'
-import { TimerScreen } from '@/presentation/TimerScreen'
+import { services } from '@/services'
+import { AppShell, type AppAction } from '@/presentation/AppShell'
+
+/** Reads `?action=start` once, then cleans the URL so a reload does not repeat it. */
+function readAction(): AppAction | undefined {
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('action') !== 'start') return undefined
+  window.history.replaceState(null, '', window.location.pathname)
+  return 'start'
+}
+
+const initialAction = readAction()
 
 export function App() {
-  return (
-    <main className="mx-auto flex max-w-md flex-col gap-6 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <h1 className="text-2xl font-bold">TimeToWork</h1>
-      <TimerScreen timer={workTimerService} />
-    </main>
-  )
+  return <AppShell services={services} initialAction={initialAction} />
 }
