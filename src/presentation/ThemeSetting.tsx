@@ -28,7 +28,7 @@ export function ThemeSetting() {
               variant="ghost"
               aria-pressed={preference === value}
               onClick={() => change(value)}
-              className="h-10 flex-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-background"
+              className="h-11 flex-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-background"
             >
               {label}
             </Button>

@@ -206,3 +206,31 @@ describe('TodayScreen · review fixes (lot 9)', () => {
     expect(ring.getAttribute('aria-valuenow')).toBe('71')
   })
 })
+
+describe('TodayScreen · second review (lot 9)', () => {
+  afterEach(() => cleanup())
+
+  it('reloads the new day after midnight when nothing is running', async () => {
+    const { clock } = renderScreen(at(23, 59, 58), [{ startedAt: at(8), endedAt: at(16) }])
+    await waitFor(() => expect(text("Travaillé aujourd'hui")).toBe('8:00'))
+
+    clock.advance(4_000)
+
+    await waitFor(() => expect(text("Travaillé aujourd'hui")).toBe('0:00'))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/1 décembre/)
+  })
+
+  it('does not announce ticking values, and describes the ring in words', async () => {
+    renderScreen(at(15, 20), [
+      { startedAt: at(8, 55), endedAt: at(12, 10) },
+      { startedAt: at(13, 5), endedAt: null },
+    ])
+
+    const ring = await screen.findByRole('progressbar', { name: 'Progression du jour' })
+    await waitFor(() => expect(ring.getAttribute('aria-valuetext')).toBe('1:30 restant'))
+    expect(within(ring).queryByLabelText('Temps restant')).toBeNull()
+    for (const label of ['Temps restant', 'Fin estimée', 'Durée en cours']) {
+      expect(screen.getByLabelText(label).getAttribute('aria-live')).toBe('off')
+    }
+  })
+})

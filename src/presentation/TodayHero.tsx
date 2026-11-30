@@ -11,31 +11,39 @@ type Props = {
   progress: DayProgress
   creditMs: number
   credits: Overview['today']['credits']
+  kind: Overview['today']['kind']
   /** Elapsed time of the running period, or null when stopped. */
   currentMs: number | null
   busy: boolean
   onToggle: () => void
 }
 
+const DAY_KIND_LABELS = {
+  holiday: 'Jour férié',
+  absence: "Journée d'absence",
+  off: 'Jour non travaillé',
+} as const
+
+/** What the ring shows, in words, for assistive tech. */
+function ringText(progress: DayProgress, kind: Props['kind']): string {
+  if (kind !== 'worked') return DAY_KIND_LABELS[kind]
+  if (progress.reached) return `+${formatDuration(progress.overMs)} au-delà de l'objectif`
+  return `${formatDuration(progress.remainingMs)} restant`
+}
+
 function RingCenter({
   progress,
-  credits,
+  kind,
   running,
-}: Pick<Props, 'progress' | 'credits'> & { running: boolean }) {
+}: Pick<Props, 'progress' | 'kind'> & { running: boolean }) {
   const label = 'text-sm font-medium text-muted-foreground'
   const value = 'text-5xl font-bold tracking-tight tabular-nums'
   const sub = 'text-xs text-muted-foreground'
 
-  if (progress.goalMs === 0) {
+  if (kind !== 'worked') {
     return (
       <>
-        <span className={label}>
-          {credits.some((c) => c.kind === 'holiday')
-            ? 'Jour férié'
-            : credits.length > 0
-              ? "Journée d'absence"
-              : 'Jour non travaillé'}
-        </span>
+        <span className={label}>{DAY_KIND_LABELS[kind]}</span>
         <span className={value}>{formatDuration(progress.workedMs)}</span>
         <span className={sub}>travaillé</span>
       </>
@@ -45,7 +53,11 @@ function RingCenter({
     return (
       <>
         <span className={label}>Objectif atteint</span>
-        <output aria-label="Au-delà de l'objectif" className={`${value} text-success`}>
+        <output
+          aria-live="off"
+          aria-label="Au-delà de l'objectif"
+          className={`${value} text-success`}
+        >
           +{formatDuration(progress.overMs)}
         </output>
         <span className={sub}>au-delà de l'objectif</span>
@@ -55,14 +67,18 @@ function RingCenter({
   return (
     <>
       <span className={label}>Restant</span>
-      <output aria-label="Temps restant" className={value}>
+      <output aria-live="off" aria-label="Temps restant" className={value}>
         {formatDuration(progress.remainingMs)}
       </output>
       <span className={sub}>
         {progress.estimatedEndAt !== null ? (
           <>
             Fin estimée{' '}
-            <output aria-label="Fin estimée" className="font-semibold text-foreground tabular-nums">
+            <output
+              aria-live="off"
+              aria-label="Fin estimée"
+              className="font-semibold text-foreground tabular-nums"
+            >
               {timeOf(progress.estimatedEndAt)}
             </output>
           </>
@@ -87,7 +103,7 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function TodayHero({ progress, creditMs, credits, currentMs, busy, onToggle }: Props) {
+export function TodayHero({ progress, creditMs, credits, kind, currentMs, busy, onToggle }: Props) {
   const running = currentMs !== null
   const creditLabel = credits
     .map(({ kind, ms }) => `${creditStyle(kind).label} ${formatDuration(ms)}`)
@@ -100,18 +116,19 @@ export function TodayHero({ progress, creditMs, credits, currentMs, busy, onTogg
         creditRatio={progress.creditRatio}
         workedRatio={progress.workedRatio}
         valueNow={progress.percent}
+        valueText={ringText(progress, kind)}
         creditSegments={credits.map(({ kind, ms }) => ({
           weight: ms,
           className: creditStyle(kind).strokeClassName,
         }))}
         progressClassName={progress.reached ? 'stroke-success' : 'stroke-primary'}
       >
-        <RingCenter progress={progress} credits={credits} running={running} />
+        <RingCenter progress={progress} kind={kind} running={running} />
       </ProgressRing>
 
       <CardContent className="grid w-full grid-cols-3 divide-x">
         <Stat label="Travaillé">
-          <output aria-label="Travaillé aujourd'hui" className={statValue}>
+          <output aria-live="off" aria-label="Travaillé aujourd'hui" className={statValue}>
             {formatDuration(progress.workedMs)}
           </output>
         </Stat>
@@ -127,7 +144,7 @@ export function TodayHero({ progress, creditMs, credits, currentMs, busy, onTogg
         </Stat>
         <Stat label="En cours">
           {running ? (
-            <output aria-label="Durée en cours" className={statValue}>
+            <output aria-live="off" aria-label="Durée en cours" className={statValue}>
               {formatClock(currentMs)}
             </output>
           ) : (

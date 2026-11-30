@@ -13,6 +13,8 @@ type Props = {
   workedRatio: number
   /** Progress announced to assistive tech (0–100). */
   valueNow: number
+  /** The same progress in words (e.g. "1:30 restant"). */
+  valueText: string
   /** How the credit is split (e.g. leave in the morning, RTT in the afternoon), drawn in order. */
   creditSegments?: { weight: number; className: string }[]
   progressClassName: string
@@ -52,20 +54,25 @@ export function ProgressRing({
   creditRatio,
   workedRatio,
   valueNow,
+  valueText,
   creditSegments = [],
   progressClassName,
   children,
 }: Props) {
   return (
-    <div
-      role="progressbar"
-      aria-label="Progression du jour"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={valueNow}
-      className="relative size-54"
-    >
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full -rotate-90" aria-hidden>
+    // The progressbar is the drawing only: its children are presentational, so the centre
+    // (with its own labelled values) sits beside it.
+    <div className="relative size-54">
+      <svg
+        role="progressbar"
+        aria-label="Progression du jour"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={valueNow}
+        aria-valuetext={valueText}
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        className="size-full -rotate-90"
+      >
         <circle
           cx={SIZE / 2}
           cy={SIZE / 2}

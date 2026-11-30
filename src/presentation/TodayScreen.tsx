@@ -102,7 +102,7 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
           <div className="flex flex-wrap gap-1.5">
             <DayChips
               halves={loaded.overview.today.halves}
-              holiday={loaded.overview.today.credits.some((c) => c.kind === 'holiday')}
+              holiday={loaded.overview.today.kind === 'holiday'}
             />
           </div>
         )}
@@ -120,6 +120,7 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
             })}
             creditMs={loaded.overview.today.creditMs}
             credits={loaded.overview.today.credits}
+            kind={loaded.overview.today.kind}
             currentMs={running ? now - running.startedAt : null}
             busy={busy}
             onToggle={toggle}
@@ -133,6 +134,7 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
       )}
 
       <DayPeriodsCard
+        // Remount at midnight too: an open edit dialog would otherwise save to the new day.
         key={`day-${version}-${todayKey}`}
         periods={services.periods}
         day={addDays(todayKey, dayOffset)}

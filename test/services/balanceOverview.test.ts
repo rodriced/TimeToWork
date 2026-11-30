@@ -65,6 +65,7 @@ describe('BalanceService.getOverview (lot 9)', () => {
       dueMs: 7 * HOUR,
       creditMs: 3.5 * HOUR,
       credits: [{ kind: 'rtt', ms: 3.5 * HOUR }],
+      kind: 'worked',
       halves: { am: 'rtt', pm: 'onsite' },
     })
   })
@@ -86,7 +87,13 @@ describe('BalanceService.getOverview (lot 9)', () => {
       monthMs: 0,
       totalMs: 0,
       weekDays: [],
-      today: { dueMs: 7 * HOUR, creditMs: 0, credits: [], halves: { am: null, pm: null } },
+      today: {
+        dueMs: 7 * HOUR,
+        creditMs: 0,
+        credits: [],
+        kind: 'worked',
+        halves: { am: null, pm: null },
+      },
     })
   })
 
@@ -114,5 +121,20 @@ describe('BalanceService.getOverview (lot 9)', () => {
       { day: '2026-12-03', balanceMs: -7 * HOUR },
     ])
     expect(overview.weekMs).toBe(-6 * HOUR)
+  })
+
+  it('says what kind of day today is (second review)', async () => {
+    const kindAt = async (now: number, halfDays: HalfDayEntry[] = []) =>
+      (await setup(now, { halfDays }).getOverview()).today.kind
+
+    expect(await kindAt(at(10, 0, 0, 32))).toBe('worked')
+    expect(await kindAt(at(10, 0, 0, 55))).toBe('holiday') // Friday 25 Dec
+    expect(await kindAt(at(10, 0, 0, 35))).toBe('off') // Saturday 5 Dec
+    expect(
+      await kindAt(at(10, 0, 0, 32), [
+        { day: '2026-12-02', half: 'am', type: 'leave' },
+        { day: '2026-12-02', half: 'pm', type: 'sick' },
+      ]),
+    ).toBe('absence')
   })
 })

@@ -57,6 +57,8 @@ export type Overview = {
     creditMs: number
     /** What gives the credit, morning first: a public holiday, or each absent half-day. */
     credits: { kind: HalfDayType | 'holiday'; ms: number }[]
+    /** Worked day, public holiday, full day of absence, or day off (nothing owed). */
+    kind: 'worked' | 'holiday' | 'absence' | 'off'
     halves: { am: HalfDayType | null; pm: HalfDayType | null }
   }
 }
@@ -173,12 +175,16 @@ export function createBalanceService(
                   (type): type is HalfDayType => type !== null && ABSENCE_TYPES.includes(type),
                 )
                 .map((kind) => ({ kind, ms: halfDayGoalMs(data.settings) }))
-      const todayInfo: Overview['today'] = {
-        dueMs: dueMs(today, data.settings),
-        creditMs: credit,
-        credits,
-        halves,
-      }
+      const due = dueMs(today, data.settings)
+      const kind: Overview['today']['kind'] =
+        due === 0
+          ? 'off'
+          : credits.some((c) => c.kind === 'holiday')
+            ? 'holiday'
+            : credit >= due
+              ? 'absence'
+              : 'worked'
+      const todayInfo: Overview['today'] = { dueMs: due, creditMs: credit, credits, kind, halves }
       if (!first) return { weekMs: 0, monthMs: 0, totalMs: 0, weekDays: [], today: todayInfo }
 
       const weekDays: Overview['weekDays'] = []

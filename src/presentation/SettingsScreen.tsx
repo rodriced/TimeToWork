@@ -146,7 +146,7 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
                   aria-pressed={workDays.includes(day)}
                   variant={workDays.includes(day) ? 'default' : 'outline'}
                   size="icon"
-                  className="aspect-square size-auto max-w-11 flex-1 rounded-full font-semibold"
+                  className="h-11 w-auto max-w-11 flex-1 rounded-full px-0 font-semibold"
                   onClick={() => toggleDay(day)}
                 >
                   {short}
@@ -201,7 +201,7 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
                 variant="ghost"
                 aria-pressed={holidayZone === zone}
                 onClick={() => changeZone(zone)}
-                className="h-10 flex-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-background"
+                className="h-11 flex-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-background"
               >
                 {label}
               </Button>

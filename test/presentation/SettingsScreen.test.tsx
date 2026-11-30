@@ -133,4 +133,19 @@ describe('SettingsScreen', () => {
       screen.getByRole('button', { name: 'France métropolitaine' }).getAttribute('aria-pressed'),
     ).toBe('true')
   })
+
+  it('keeps 44 px touch targets on day and segmented buttons (second review)', async () => {
+    const { services } = createTestServices(at(9))
+    render(<SettingsScreen settings={services.settings} />)
+
+    const buttons = [
+      await screen.findByRole('button', { name: 'Lundi' }),
+      screen.getByRole('button', { name: 'Alsace-Moselle' }),
+      ...within(screen.getByRole('group', { name: 'Thème' })).getAllByRole('button'),
+    ]
+    for (const button of buttons) {
+      expect(button.className).toMatch(/\bh-11\b/)
+      expect(button.className).not.toMatch(/\bh-10\b|aspect-square/)
+    }
+  })
 })
