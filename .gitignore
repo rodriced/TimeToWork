@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
 *.local
 
 # Editor directories and files
@@ -26,3 +27,15 @@ dist-ssr
 # Test & PWA dev output
 coverage
 dev-dist
+
+# Playwright MCP output
+.playwright-mcp/
+
+# Claude Code worktrees
+.claude/worktrees/
+
+# Env files (secrets)
+.env
+
+# Claude Code local settings
+.claude/settings.local.json

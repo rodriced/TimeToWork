@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": ["Bash(pnpm test *)", "Bash(git worktree add *)", "Bash(git worktree list *)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env*)", "Bash(cat ./.env*)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-apres-modif.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "worktree": {
+    "baseRef": "head",
+    "bgIsolation": "none"
+  }
+}

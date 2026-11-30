@@ -10,6 +10,7 @@ Une app de suivi de temps de travail, construite lot par lot. Dépôt **public**
 
 - Lis INTENT.md (produit, règles de calcul du solde, critères d'acceptation).
 - Lis les règles du projet dans `.claude/rules/` s'il y en a.
+- Les décisions d'architecture (ADR) sont dans `docs/decisions/` : consulte-les avant de proposer un choix d'architecture, de librairie ou de structure.
 
 ## Commandes
 
