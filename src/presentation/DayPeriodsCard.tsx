@@ -6,9 +6,11 @@ import { Button } from '@/presentation/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
 import { formatDayLabel } from '@/presentation/format'
 import { PeriodDialog } from '@/presentation/PeriodDialog'
+import { cn } from '@/presentation/lib/utils'
 
 type Props = {
   periods: PeriodService
+  className?: string
   day: DayKey
   /** When set, shows previous/next day buttons. */
   onDayChange?: (offset: -1 | 1) => void
@@ -21,7 +23,7 @@ type Editing = { period?: WorkPeriod } | null
 const periodLabel = (p: WorkPeriod) =>
   `${timeOf(p.startedAt)} – ${p.endedAt === null ? 'en cours' : timeOf(p.endedAt)}`
 
-export function DayPeriodsCard({ periods, day, onDayChange, onChange }: Props) {
+export function DayPeriodsCard({ periods, day, className, onDayChange, onChange }: Props) {
   const [data, setData] = useState<DayPeriods | null>(null)
   const [version, setVersion] = useState(0)
   const [editing, setEditing] = useState<Editing>(null)
@@ -47,7 +49,7 @@ export function DayPeriodsCard({ periods, day, onDayChange, onChange }: Props) {
   }
 
   return (
-    <Card>
+    <Card className={cn('shadow-sm', className)}>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         {onDayChange && (
           <Button
@@ -81,8 +83,17 @@ export function DayPeriodsCard({ periods, day, onDayChange, onChange }: Props) {
           )}
           <ul className="flex flex-col divide-y">
             {data.periods.map((period) => (
-              <li key={period.id} className="flex items-center justify-between py-1">
-                <span className="tabular-nums">{periodLabel(period)}</span>
+              <li key={period.id} className="flex items-center justify-between gap-3 py-1">
+                <span className="flex items-center gap-2.5">
+                  <span
+                    className={cn(
+                      'h-6 w-1 rounded-full',
+                      period.endedAt === null ? 'bg-success' : 'bg-primary',
+                    )}
+                    aria-hidden
+                  />
+                  <span className="tabular-nums">{periodLabel(period)}</span>
+                </span>
                 <span className="flex">
                   <Button
                     variant="ghost"

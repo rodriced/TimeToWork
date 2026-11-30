@@ -1,20 +1,136 @@
-import { useState } from 'react'
-import { addDays, toDayKey } from '@/services'
+import { useCallback, useEffect, useState } from 'react'
+import type { Overview, TodaySummary } from '@/services'
+import { addDays, dayProgress, toDayKey } from '@/services'
 import type { AppServices } from '@/presentation/AppShell'
+import { BalanceTiles } from '@/presentation/BalanceTiles'
 import { DayPeriodsCard } from '@/presentation/DayPeriodsCard'
-import { TimerScreen } from '@/presentation/TimerScreen'
-import { WeekSummaryCard } from '@/presentation/WeekSummaryCard'
+import { creditStyle, dayType, HALVES } from '@/presentation/dayTypes'
+import { formatDayLabel } from '@/presentation/format'
+import { TodayHero } from '@/presentation/TodayHero'
+import { cn } from '@/presentation/lib/utils'
 
-export function TodayScreen({ services }: { services: AppServices }) {
-  const [day, setDay] = useState(() => toDayKey(services.timer.now()))
+type Props = {
+  services: AppServices
+  /** Counter refresh interval. */
+  tickMs?: number
+  /** Opens the balance tab (from the balance tiles). */
+  onOpenBalance?: () => void
+}
+
+type Loaded = { today: TodaySummary; overview: Overview }
+
+function DayChips({ halves, holiday }: { halves: Overview['today']['halves']; holiday: boolean }) {
+  const chip =
+    'flex h-7 items-center gap-1.5 rounded-full border bg-card px-2.5 text-xs font-medium'
+  if (holiday) {
+    const style = creditStyle('holiday')
+    return (
+      <span className={chip}>
+        <span className={cn('size-2 rounded-full', style.className)} aria-hidden />
+        {style.label}
+      </span>
+    )
+  }
+  const items =
+    halves.am && halves.am === halves.pm
+      ? [{ label: 'Journée', type: halves.am }]
+      : HALVES.flatMap(({ half, label }) => {
+          const type = halves[half]
+          return type ? [{ label, type }] : []
+        })
+  return items.map(({ label, type }) => (
+    <span key={label} className={chip}>
+      <span className={cn('size-2 rounded-full', dayType(type).className)} aria-hidden />
+      {label} · {dayType(type).label}
+    </span>
+  ))
+}
+
+export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
+  const { timer, balance } = services
+  const [day, setDay] = useState(() => toDayKey(timer.now()))
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [now, setNow] = useState(() => timer.now())
+  const [busy, setBusy] = useState(false)
   // Bumped after any change so every card reloads its data.
   const [version, setVersion] = useState(0)
-  const changed = () => setVersion((v) => v + 1)
+  const changed = useCallback(() => setVersion((v) => v + 1), [])
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([timer.getToday(), balance.getOverview()]).then(([today, overview]) => {
+      if (cancelled) return
+      setLoaded({ today, overview })
+      setNow(timer.now())
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [timer, balance, version])
+
+  const running = loaded?.today.running ?? null
+
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setNow(timer.now()), tickMs)
+    return () => clearInterval(id)
+  }, [running, timer, tickMs])
+
+  async function toggle() {
+    setBusy(true)
+    try {
+      await (running ? timer.stop() : timer.start())
+      changed()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const todayKey = toDayKey(now)
 
   return (
     <>
-      <TimerScreen key={`timer-${version}`} timer={services.timer} onChange={changed} />
-      <WeekSummaryCard key={`week-${version}`} balance={services.balance} />
+      <header className="flex flex-col gap-2 px-1">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Aujourd'hui</p>
+          <h1 className="text-3xl font-bold tracking-tight first-letter:uppercase">
+            {formatDayLabel(todayKey)}
+          </h1>
+        </div>
+        {loaded && (
+          <div className="flex flex-wrap gap-1.5">
+            <DayChips
+              halves={loaded.overview.today.halves}
+              holiday={loaded.overview.today.credit === 'holiday'}
+            />
+          </div>
+        )}
+      </header>
+
+      {loaded && (
+        <>
+          <TodayHero
+            progress={dayProgress({
+              dueMs: loaded.overview.today.dueMs,
+              creditMs: loaded.overview.today.creditMs,
+              completedMs: loaded.today.completedMs,
+              runningSince: running?.startedAt ?? null,
+              now,
+            })}
+            creditMs={loaded.overview.today.creditMs}
+            credit={loaded.overview.today.credit}
+            currentMs={running ? now - running.startedAt : null}
+            busy={busy}
+            onToggle={toggle}
+          />
+          <BalanceTiles
+            overview={loaded.overview}
+            month={balance.currentMonth()}
+            onOpen={onOpenBalance}
+          />
+        </>
+      )}
+
       <DayPeriodsCard
         key={`day-${version}`}
         periods={services.periods}
@@ -22,6 +138,9 @@ export function TodayScreen({ services }: { services: AppServices }) {
         onDayChange={(offset) => setDay((current) => addDays(current, offset))}
         onChange={changed}
       />
+      <p className="px-3 text-center text-xs text-muted-foreground">
+        Soldes de la semaine et du mois : jours terminés, jusqu'à hier.
+      </p>
     </>
   )
 }

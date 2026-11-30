@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SettingsScreen } from '@/presentation/SettingsScreen'
 import { at, HOUR } from '../helpers/fakes'
@@ -75,5 +75,31 @@ describe('SettingsScreen', () => {
 
     await waitFor(async () => expect((await settingsRepo.get())?.autoStartOnOpen).toBe(true))
     expect(toggle.getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('groups the settings in sections, with round day buttons and a segmented theme (lot 9, criterion 9)', async () => {
+    const { services } = createTestServices(at(9))
+    render(<SettingsScreen settings={services.settings} workplace={services.workplace} />)
+
+    await screen.findByLabelText('Objectif hebdomadaire (heures)')
+    for (const name of [
+      'Temps de travail',
+      'Lieu de travail',
+      'Démarrage automatique',
+      'Jours fériés',
+      'Apparence',
+    ]) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeTruthy()
+    }
+    expect(screen.getByRole('button', { name: 'Lundi' }).className).toContain('rounded-full')
+
+    const theme = screen.getByRole('group', { name: 'Thème' })
+    const options = within(theme).getAllByRole('button')
+    expect(options.map((o) => o.textContent)).toEqual(['Clair', 'Sombre', 'Système'])
+    fireEvent.click(within(theme).getByRole('button', { name: 'Sombre' }))
+    expect(within(theme).getByRole('button', { name: 'Sombre' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 })

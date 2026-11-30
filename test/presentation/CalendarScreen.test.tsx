@@ -46,4 +46,23 @@ describe('CalendarScreen', () => {
       'bg-day-rtt',
     )
   })
+
+  it('opens a bottom sheet with both half-days and the periods of the day (lot 9, criterion 7)', async () => {
+    const { services } = createTestServices(at(10), {
+      periods: [{ startedAt: at(9, 0, 0, 27), endedAt: at(17, 0, 0, 27) }],
+      halfDays: [{ day: '2026-11-27', half: 'am', type: 'remote' }],
+    })
+    render(<CalendarScreen halfDays={services.halfDays} periods={services.periods} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: '27 novembre' }))
+    const sheet = await screen.findByRole('dialog')
+
+    const morning = within(sheet).getByRole('group', { name: 'Matin' })
+    expect(
+      within(morning).getByRole('button', { name: 'Télétravail' }).getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(within(sheet).getByRole('group', { name: 'Après-midi' })).toBeTruthy()
+    expect(await within(sheet).findByText('09:00 – 17:00')).toBeTruthy()
+    expect(within(sheet).getByLabelText('Total de la journée').textContent).toBe('8:00')
+  })
 })

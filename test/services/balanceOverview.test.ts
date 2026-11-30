@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest'
+import { createBalanceService } from '@/services/balanceService'
+import { createHolidayService } from '@/services/holidayService'
+import type { HalfDayEntry } from '@/services/models/halfDay'
+import { DEFAULT_SETTINGS } from '@/services/models/settings'
+import type { WorkPeriod } from '@/services/models/workPeriod'
+import {
+  at,
+  createFakeClock,
+  createInMemoryHalfDayRepository,
+  createInMemorySettingsRepository,
+  createInMemoryWorkPeriodRepository,
+  HOUR,
+} from '../helpers/fakes'
+import { createFakeHolidayRepository } from '../helpers/holidays'
+
+/** Mon 30 Nov → Fri 4 Dec 2026: 8 h then 7 h per day. */
+const week = [8, 7, 7, 7, 7].map((hours, i) => ({
+  startedAt: at(9, 0, 0, 30 + i),
+  endedAt: at(9, 0, 0, 30 + i) + hours * HOUR,
+}))
+
+function setup(
+  now: number,
+  {
+    periods = week,
+    halfDays = [],
+  }: { periods?: Omit<WorkPeriod, 'id'>[]; halfDays?: HalfDayEntry[] } = {},
+) {
+  const settings = createInMemorySettingsRepository({
+    ...DEFAULT_SETTINGS,
+    weeklyGoalMs: 35 * HOUR,
+  })
+  const holidays = createHolidayService(createFakeHolidayRepository(), settings)
+  return createBalanceService(
+    createInMemoryWorkPeriodRepository(periods),
+    settings,
+    createInMemoryHalfDayRepository(halfDays),
+    holidays,
+    createFakeClock(now),
+  )
+}
+
+describe('BalanceService.getOverview (lot 9)', () => {
+  it('gives the week, month and counter balances of finished days (criterion 5)', async () => {
+    // Wednesday 2 Dec at 18:00. Mon 30 Nov +1 h, Tue 1 Dec 0; today is not counted.
+    const overview = await setup(at(18, 0, 0, 32)).getOverview()
+    expect(overview.weekMs).toBe(HOUR)
+    expect(overview.monthMs).toBe(0) // December only has Tuesday 1st so far.
+    expect(overview.totalMs).toBe(HOUR)
+    expect(overview.weekDays).toEqual([
+      { day: '2026-11-30', balanceMs: HOUR },
+      { day: '2026-12-01', balanceMs: 0 },
+    ])
+  })
+
+  it('gives what is owed today and the credit of a morning RTT (criterion 4)', async () => {
+    const overview = await setup(at(15, 0, 0, 32), {
+      halfDays: [
+        { day: '2026-12-02', half: 'am', type: 'rtt' },
+        { day: '2026-12-02', half: 'pm', type: 'onsite' },
+      ],
+    }).getOverview()
+    expect(overview.today).toEqual({
+      dueMs: 7 * HOUR,
+      creditMs: 3.5 * HOUR,
+      credit: 'rtt',
+      halves: { am: 'rtt', pm: 'onsite' },
+    })
+  })
+
+  it('credits the full day on a public holiday', async () => {
+    // Friday 25 Dec 2026.
+    const overview = await setup(at(10, 0, 0, 55)).getOverview()
+    expect(overview.today).toMatchObject({ dueMs: 7 * HOUR, creditMs: 7 * HOUR, credit: 'holiday' })
+  })
+
+  it('owes nothing before the first recorded day but still describes today', async () => {
+    const overview = await setup(at(10, 0, 0, 30), { periods: [] }).getOverview()
+    expect(overview).toEqual({
+      weekMs: 0,
+      monthMs: 0,
+      totalMs: 0,
+      weekDays: [],
+      today: { dueMs: 7 * HOUR, creditMs: 0, credit: null, halves: { am: null, pm: null } },
+    })
+  })
+})

@@ -9,7 +9,8 @@ import type {
 } from '@/services'
 import { dayGoalMs, formatDuration, halfDayGoalMs, SettingsError } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
+import { CardContent } from '@/presentation/components/ui/card'
+import { SettingsSection } from '@/presentation/SettingsSection'
 import { Input } from '@/presentation/components/ui/input'
 import { Label } from '@/presentation/components/ui/label'
 import { AutomationHelp } from '@/presentation/AutomationHelp'
@@ -87,6 +88,13 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
     await settings.save({ ...(await settings.get()), autoStartOnOpen: enabled })
   }
 
+  /** Saved at once too: the zone has its own section. */
+  async function changeZone(zone: HolidayZone) {
+    setStatus(null)
+    setHolidayZone(zone)
+    await settings.save({ ...(await settings.get()), holidayZone: zone })
+  }
+
   async function save() {
     try {
       const saved = await settings.save(draft)
@@ -100,18 +108,18 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Réglages</h1>
+      <h1 className="px-1 text-3xl font-bold tracking-tight">Réglages</h1>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Temps de travail</CardTitle>
-        </CardHeader>
+      <SettingsSection title="Temps de travail">
         <CardContent className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="weekly-goal">Objectif hebdomadaire (heures)</Label>
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="weekly-goal" className="flex-1">
+              Objectif hebdomadaire (heures)
+            </Label>
             <Input
               id="weekly-goal"
               inputMode="decimal"
+              className="w-24 text-right tabular-nums"
               value={goalText}
               onChange={(event) => {
                 setStatus(null)
@@ -130,6 +138,7 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
                   aria-pressed={workDays.includes(day)}
                   variant={workDays.includes(day) ? 'default' : 'outline'}
                   size="icon"
+                  className="aspect-square size-auto max-w-11 flex-1 rounded-full font-semibold"
                   onClick={() => toggleDay(day)}
                 >
                   {short}
@@ -138,34 +147,15 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
             </div>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Jours fériés</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {ZONES.map(({ zone, label }) => (
-                <Button
-                  key={zone}
-                  aria-pressed={holidayZone === zone}
-                  variant={holidayZone === zone ? 'default' : 'outline'}
-                  onClick={() => {
-                    setStatus(null)
-                    setHolidayZone(zone)
-                  }}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </fieldset>
-
-          <dl className="grid grid-cols-2 gap-2 text-sm">
+          <dl className="grid grid-cols-2 gap-2 rounded-lg bg-muted p-3 text-sm">
             <dt className="text-muted-foreground">Objectif jour</dt>
-            <dd className="text-right tabular-nums">
+            <dd className="text-right font-semibold tabular-nums">
               <output aria-label="Objectif jour">
                 {draftIsValid ? formatDuration(dayGoalMs(draft)) : '—'}
               </output>
             </dd>
             <dt className="text-muted-foreground">Objectif demi-journée</dt>
-            <dd className="text-right tabular-nums">
+            <dd className="text-right font-semibold tabular-nums">
               <output aria-label="Objectif demi-journée">
                 {draftIsValid ? formatDuration(halfDayGoalMs(draft)) : '—'}
               </output>
@@ -184,7 +174,7 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
             </p>
           )}
         </CardContent>
-      </Card>
+      </SettingsSection>
 
       {workplace && <WorkplaceSetting workplace={workplace} />}
       {workplace && (
@@ -193,6 +183,24 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
           onOpen={{ enabled: autoStartOnOpen, onChange: changeAutoStartOnOpen }}
         />
       )}
+
+      <SettingsSection title="Jours fériés">
+        <CardContent>
+          <div role="group" aria-label="Zone" className="flex gap-1 rounded-lg bg-secondary p-1">
+            {ZONES.map(({ zone, label }) => (
+              <Button
+                key={zone}
+                variant="ghost"
+                aria-pressed={holidayZone === zone}
+                onClick={() => changeZone(zone)}
+                className="h-10 flex-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-background"
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </SettingsSection>
 
       <ThemeSetting />
 

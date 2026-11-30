@@ -1,50 +1,40 @@
 import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
-import { Label } from '@/presentation/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/presentation/components/ui/select'
+import { Button } from '@/presentation/components/ui/button'
+import { CardContent } from '@/presentation/components/ui/card'
+import { SettingsSection } from '@/presentation/SettingsSection'
 import { getThemePreference, setThemePreference, type ThemePreference } from '@/presentation/theme'
 
 const OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'Système' },
   { value: 'light', label: 'Clair' },
   { value: 'dark', label: 'Sombre' },
+  { value: 'system', label: 'Système' },
 ]
 
 export function ThemeSetting() {
   const [preference, setPreference] = useState<ThemePreference>(getThemePreference)
 
-  function change(value: string) {
-    const next = value as ThemePreference
+  function change(next: ThemePreference) {
     setPreference(next)
     setThemePreference(next)
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Apparence</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        <Label htmlFor="theme">Thème</Label>
-        <Select value={preference} onValueChange={change}>
-          <SelectTrigger id="theme" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {OPTIONS.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <SettingsSection title="Apparence">
+      <CardContent>
+        <div role="group" aria-label="Thème" className="flex gap-1 rounded-lg bg-secondary p-1">
+          {OPTIONS.map(({ value, label }) => (
+            <Button
+              key={value}
+              variant="ghost"
+              aria-pressed={preference === value}
+              onClick={() => change(value)}
+              className="h-10 flex-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-background"
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
       </CardContent>
-    </Card>
+    </SettingsSection>
   )
 }

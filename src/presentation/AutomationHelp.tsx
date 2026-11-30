@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Copy } from 'lucide-react'
 import { Button } from '@/presentation/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
+import { CardContent } from '@/presentation/components/ui/card'
+import { SettingsSection } from '@/presentation/SettingsSection'
 import { Label } from '@/presentation/components/ui/label'
 import { Switch } from '@/presentation/components/ui/switch'
 
@@ -20,10 +21,7 @@ export function AutomationHelp({ url, onOpen }: { url: string; onOpen?: OnOpen }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Démarrage automatique</CardTitle>
-      </CardHeader>
+    <SettingsSection title="Démarrage automatique">
       <CardContent className="flex flex-col gap-4 text-sm">
         <p className="text-muted-foreground">
           En arrivant au travail, l'app vérifie ta position et démarre la période.
@@ -79,6 +77,6 @@ export function AutomationHelp({ url, onOpen }: { url: string; onOpen?: OnOpen }
           </ol>
         </div>
       </CardContent>
-    </Card>
+    </SettingsSection>
   )
 }

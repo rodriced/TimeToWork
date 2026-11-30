@@ -74,6 +74,21 @@ Une automatisation du téléphone (Raccourcis iOS, MacroDroid/Tasker Android) ou
 - [x] Étant donné que je suis hors du rayon, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
 - [x] Étant donné un jour marqué télétravail ou absence, quand l'app est ouverte avec l'action « démarrer », alors aucune période ne démarre et l'app l'indique.
 
+## Lot 9 · Refonte du design « Sobre pro évolué »
+
+J'ouvre l'app et je vois d'un coup d'œil où j'en suis : le temps qu'il me reste à faire aujourd'hui, mon solde de la semaine et celui du mois. Tous les écrans adoptent le design de la direction A de `design/app-mockup.html` (tokens actuels, hiérarchie plus forte), en clair comme en sombre.
+
+- [x] Étant donné un objectif jour de 7:00 et 5:30 travaillées, quand j'ouvre « Aujourd'hui », alors le temps restant affiché est 1:30 et un anneau montre la progression.
+- [x] Étant donné une période en cours, quand je regarde « Aujourd'hui », alors l'heure de fin estimée (maintenant + temps restant) est affichée et le temps restant diminue avec le compteur.
+- [x] Étant donné 7:30 travaillées pour un objectif de 7:00, quand j'ouvre « Aujourd'hui », alors l'écran indique « Objectif atteint » et +0:30.
+- [x] Étant donné une demi-journée de RTT le matin, quand j'ouvre « Aujourd'hui », alors l'objectif de travail est 3:30 et le crédit RTT 3:30 est indiqué.
+- [x] Étant donné des jours terminés cette semaine et ce mois, quand j'ouvre « Aujourd'hui », alors les tuiles Semaine et Mois affichent leur solde signé (jours terminés, jusqu'à hier), coloré en vert ou rouge, et le compteur d'heures sup est rappelé.
+- [x] Étant donné les tuiles Semaine, Mois et compteur, quand je touche l'une d'elles, alors l'onglet Solde s'ouvre.
+- [x] Étant donné le calendrier, quand je touche un jour, alors une feuille s'ouvre depuis le bas avec le type du matin, de l'après-midi et les périodes du jour.
+- [x] Étant donné l'onglet Solde, quand je l'ouvre, alors le compteur d'heures sup est mis en avant, suivi du solde du mois et d'une ligne par semaine avec une barre positive ou négative.
+- [x] Étant donné les réglages, quand je les ouvre, alors ils sont groupés en sections (Temps de travail, Lieu de travail, Démarrage automatique, Jours fériés, Apparence), avec les jours travaillés en boutons ronds et le thème en contrôle segmenté.
+- [x] Étant donné le thème sombre, quand je parcours les 4 onglets, alors aucune couleur n'est en dur (vérification `grep` de `.claude/rules/presentation.md`) et le rendu est lisible.
+
 ## Décisions
 
 - **Dates** (lot 1) : instants en epoch ms, jour local `[minuit, minuit)`, période à cheval sur minuit répartie (détail dans CLAUDE.md).
