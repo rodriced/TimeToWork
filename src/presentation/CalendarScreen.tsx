@@ -22,11 +22,13 @@ type Props = {
   halfDays: HalfDayService
   /** Shows the periods of the selected day in its sheet. */
   periods?: PeriodService
-  /** Highlighted in the grid. */
-  today?: DayKey
+  /** Today, highlighted in the grid; checked again every `tickMs` to follow midnight. */
+  getToday?: () => DayKey
+  tickMs?: number
 }
 
-export function CalendarScreen({ halfDays, periods, today }: Props) {
+export function CalendarScreen({ halfDays, periods, getToday, tickMs = 60_000 }: Props) {
+  const [today, setToday] = useState(() => getToday?.())
   const [month, setMonth] = useState(() => halfDays.currentMonth())
   const [calendar, setCalendar] = useState<MonthCalendar | null>(null)
   const [version, setVersion] = useState(0)
@@ -41,6 +43,12 @@ export function CalendarScreen({ halfDays, periods, today }: Props) {
       cancelled = true
     }
   }, [halfDays, month, version])
+
+  useEffect(() => {
+    if (!getToday) return
+    const id = setInterval(() => setToday(getToday()), tickMs)
+    return () => clearInterval(id)
+  }, [getToday, tickMs])
 
   const entryOf = (day: DayKey, half: Half): HalfDayEntry | undefined =>
     calendar?.entries.find((e) => e.day === day && e.half === half)

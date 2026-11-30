@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { CalendarScreen } from '@/presentation/CalendarScreen'
+import { toDayKey } from '@/services/calendar'
 import { at } from '../helpers/fakes'
 import { createTestServices } from '../helpers/services'
 
@@ -64,5 +65,23 @@ describe('CalendarScreen', () => {
     expect(within(sheet).getByRole('group', { name: 'Après-midi' })).toBeTruthy()
     expect(await within(sheet).findByText('09:00 – 17:00')).toBeTruthy()
     expect(within(sheet).getByLabelText('Total de la journée').textContent).toBe('8:00')
+  })
+
+  it('moves the highlight of today at midnight (third review)', async () => {
+    const { services, clock } = createTestServices(at(23, 59, 58))
+    render(
+      <CalendarScreen
+        halfDays={services.halfDays}
+        getToday={() => toDayKey(clock.now())}
+        tickMs={10}
+      />,
+    )
+    const current = () =>
+      document.querySelector('[aria-current="date"]')?.getAttribute('aria-label')
+    await waitFor(() => expect(current()).toBe('30 novembre'))
+
+    clock.advance(4_000)
+
+    await waitFor(() => expect(current()).toBe('1 décembre'))
   })
 })

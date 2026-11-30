@@ -138,7 +138,9 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
 
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium">Jours travaillés</legend>
-            <div className="flex justify-between gap-1">
+            {/* Bleeds into the card padding so 7 × 44 px fit from ~375 px wide (43 px at 360); narrower, the
+                buttons shrink in width only (height stays 44 px). */}
+            <div className="-mx-2 flex justify-between gap-0.5">
               {WEEK.map(({ day, short, name }) => (
                 <Button
                   key={day}

@@ -31,11 +31,7 @@ function ringText(progress: DayProgress, kind: Props['kind']): string {
   return `${formatDuration(progress.remainingMs)} restant`
 }
 
-function RingCenter({
-  progress,
-  kind,
-  running,
-}: Pick<Props, 'progress' | 'kind'> & { running: boolean }) {
+function RingCenter({ progress, kind }: Pick<Props, 'progress' | 'kind'>) {
   const label = 'text-sm font-medium text-muted-foreground'
   const value = 'text-5xl font-bold tracking-tight tabular-nums'
   const sub = 'text-xs text-muted-foreground'
@@ -82,7 +78,7 @@ function RingCenter({
               {timeOf(progress.estimatedEndAt)}
             </output>
           </>
-        ) : running || progress.workedMs > 0 ? (
+        ) : progress.workedMs > 0 ? (
           'En pause'
         ) : (
           'Pas encore démarré'
@@ -123,7 +119,7 @@ export function TodayHero({ progress, creditMs, credits, kind, currentMs, busy, 
         }))}
         progressClassName={progress.reached ? 'stroke-success' : 'stroke-primary'}
       >
-        <RingCenter progress={progress} kind={kind} running={running} />
+        <RingCenter progress={progress} kind={kind} />
       </ProgressRing>
 
       <CardContent className="grid w-full grid-cols-3 divide-x">

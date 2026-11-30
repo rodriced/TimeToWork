@@ -234,3 +234,59 @@ describe('TodayScreen · second review (lot 9)', () => {
     }
   })
 })
+
+describe('TodayScreen · third review (lot 9)', () => {
+  afterEach(() => cleanup())
+
+  it('says day off on a Saturday', async () => {
+    renderScreen(at(10, 0, 0, 35)) // Saturday 5 Dec
+
+    expect(await screen.findByText('Jour non travaillé')).toBeTruthy()
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe(
+      'Jour non travaillé',
+    )
+  })
+
+  it('shows one chip per half-day, or one for the whole day', async () => {
+    renderScreen(
+      at(10),
+      [],
+      [
+        { day: '2026-11-30', half: 'am', type: 'rtt' },
+        { day: '2026-11-30', half: 'pm', type: 'onsite' },
+      ],
+    )
+    expect(await screen.findByText('Matin · RTT')).toBeTruthy()
+    expect(screen.getByText('Après-midi · Sur place')).toBeTruthy()
+    cleanup()
+
+    renderScreen(
+      at(10),
+      [],
+      [
+        { day: '2026-11-30', half: 'am', type: 'remote' },
+        { day: '2026-11-30', half: 'pm', type: 'remote' },
+      ],
+    )
+    expect(await screen.findByText('Journée · Télétravail')).toBeTruthy()
+  })
+
+  it('keeps the recorded half-days next to the holiday chip', async () => {
+    // Friday 25 Dec 2026, morning recorded as leave.
+    renderScreen(at(10, 0, 0, 55), [], [{ day: '2026-12-25', half: 'am', type: 'leave' }])
+
+    expect(await screen.findByText('Férié')).toBeTruthy()
+    expect(screen.getByText('Matin · Congés')).toBeTruthy()
+  })
+
+  it('renders the week bars without block elements inside the tile button', async () => {
+    renderScreen(at(10, 0, 0, 32), [
+      { startedAt: at(8, 0, 0, 30), endedAt: at(8, 0, 0, 30) + 9 * HOUR },
+      { startedAt: at(8, 0, 0, 31), endedAt: at(8, 0, 0, 31) + 6 * HOUR },
+    ])
+
+    const tile = (await screen.findByLabelText('Solde de la semaine')).closest('button')!
+    await waitFor(() => expect(tile.querySelectorAll('.bg-success').length).toBe(1))
+    expect(tile.querySelectorAll('div')).toHaveLength(0)
+  })
+})

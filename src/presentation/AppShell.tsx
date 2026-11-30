@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Scale, Settings as SettingsIcon, Timer } from 'lucide-react'
 import { toDayKey } from '@/services'
 import type {
@@ -54,6 +54,7 @@ export function AppShell({ services, initialAction, demo = false }: Props) {
   const [autoStart, setAutoStart] = useState<AutoStartResult | null>(null)
   const actionHandled = useRef(false)
   const checking = useRef(false)
+  const getToday = useCallback(() => toDayKey(services.timer.now()), [services])
 
   useEffect(() => {
     // Ref guard: run once even when StrictMode replays effects.
@@ -98,7 +99,7 @@ export function AppShell({ services, initialAction, demo = false }: Props) {
           <CalendarScreen
             halfDays={services.halfDays}
             periods={services.periods}
-            today={toDayKey(services.timer.now())}
+            getToday={getToday}
           />
         )}
         {tab === 'balance' && <BalanceScreen balance={services.balance} />}

@@ -34,29 +34,29 @@ function Tile({
 function WeekBars({ days }: { days: Overview['weekDays'] }) {
   const max = Math.max(...days.map((d) => Math.abs(d.balanceMs)), 1)
   return (
-    <div className="mt-2 flex h-9 items-center gap-1.5" aria-hidden>
+    <span className="mt-2 flex h-9 items-center gap-1.5" aria-hidden>
       {days.map(({ day, balanceMs }) => (
-        <div key={day} className="flex h-full flex-1 flex-col justify-center">
-          <div className="flex h-1/2 items-end">
+        <span key={day} className="flex h-full flex-1 flex-col justify-center">
+          <span className="flex h-1/2 items-end">
             {balanceMs > 0 && (
-              <div
-                className="w-full rounded-t-sm bg-success"
+              <span
+                className="block w-full rounded-t-sm bg-success"
                 style={{ height: `${Math.max(12, (balanceMs / max) * 100)}%` }}
               />
             )}
-          </div>
-          <div className="h-px bg-border" />
-          <div className="flex h-1/2 items-start">
+          </span>
+          <span className="block h-px bg-border" />
+          <span className="flex h-1/2 items-start">
             {balanceMs < 0 && (
-              <div
-                className="w-full rounded-b-sm bg-destructive"
+              <span
+                className="block w-full rounded-b-sm bg-destructive"
                 style={{ height: `${Math.max(12, (-balanceMs / max) * 100)}%` }}
               />
             )}
-          </div>
-        </div>
+          </span>
+        </span>
       ))}
-    </div>
+    </span>
   )
 }
 

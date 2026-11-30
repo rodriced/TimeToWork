@@ -22,15 +22,6 @@ type Loaded = { today: TodaySummary; overview: Overview }
 function DayChips({ halves, holiday }: { halves: Overview['today']['halves']; holiday: boolean }) {
   const chip =
     'flex h-7 items-center gap-1.5 rounded-full border bg-card px-2.5 text-xs font-medium'
-  if (holiday) {
-    const style = creditStyle('holiday')
-    return (
-      <span className={chip}>
-        <span className={cn('size-2 rounded-full', style.className)} aria-hidden />
-        {style.label}
-      </span>
-    )
-  }
   const items =
     halves.am && halves.am === halves.pm
       ? [{ label: 'Journée', type: halves.am }]
@@ -38,12 +29,23 @@ function DayChips({ halves, holiday }: { halves: Overview['today']['halves']; ho
           const type = halves[half]
           return type ? [{ label, type }] : []
         })
-  return items.map(({ label, type }) => (
-    <span key={label} className={chip}>
-      <span className={cn('size-2 rounded-full', dayType(type).className)} aria-hidden />
-      {label} · {dayType(type).label}
-    </span>
-  ))
+  const holidayStyle = creditStyle('holiday')
+  return (
+    <>
+      {holiday && (
+        <span className={chip}>
+          <span className={cn('size-2 rounded-full', holidayStyle.className)} aria-hidden />
+          {holidayStyle.label}
+        </span>
+      )}
+      {items.map(({ label, type }) => (
+        <span key={label} className={chip}>
+          <span className={cn('size-2 rounded-full', dayType(type).className)} aria-hidden />
+          {label} · {dayType(type).label}
+        </span>
+      ))}
+    </>
+  )
 }
 
 export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
