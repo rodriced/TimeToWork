@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 
+# Vite dependency cache
+.vite/
+
 *.local
 
 # Editor directories and files
