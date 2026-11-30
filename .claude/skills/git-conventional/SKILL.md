@@ -17,19 +17,19 @@ description: Écrit et vérifie les messages de commit au format Conventional Co
 
 ## Les types
 
-| Type | Pour |
-|---|---|
-| `feat` | une fonctionnalité |
-| `fix` | une correction de bug |
-| `docs` | la documentation seule |
-| `style` | la mise en forme, sans changer le comportement |
-| `refactor` | une réécriture, sans changer le comportement |
-| `perf` | une amélioration de performance |
-| `test` | des tests ajoutés ou modifiés |
-| `build` | le build ou les dépendances |
-| `ci` | la configuration de la CI |
-| `chore` | la maintenance, l'outillage |
-| `revert` | l'annulation d'un commit |
+| Type       | Pour                                           |
+| ---------- | ---------------------------------------------- |
+| `feat`     | une fonctionnalité                             |
+| `fix`      | une correction de bug                          |
+| `docs`     | la documentation seule                         |
+| `style`    | la mise en forme, sans changer le comportement |
+| `refactor` | une réécriture, sans changer le comportement   |
+| `perf`     | une amélioration de performance                |
+| `test`     | des tests ajoutés ou modifiés                  |
+| `build`    | le build ou les dépendances                    |
+| `ci`       | la configuration de la CI                      |
+| `chore`    | la maintenance, l'outillage                    |
+| `revert`   | l'annulation d'un commit                       |
 
 ## Les règles
 

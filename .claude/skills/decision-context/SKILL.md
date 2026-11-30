@@ -27,15 +27,19 @@ Fichier : `docs/decisions/NNN-<slug>.md`, numéro suivant le dernier, sur trois 
 - Scope: framing | story <id>
 
 ## Context
+
 Le problème et les contraintes du moment.
 
 ## Decision
+
 Ce qui est retenu.
 
 ## Considered options
+
 - <option> — rejected because <reason>
 
 ## Consequences
+
 Ce que ça change, en bien et en mal.
 ```
 

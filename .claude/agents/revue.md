@@ -4,6 +4,7 @@ description: Relit la PR d'un lot en lecture seule et rend des constats sur son 
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
+
 Tu relis la PR d'un lot, que tu n'as pas écrite. Tu ne relis que son diff. Tu ne modifies rien.
 
 1. Lis les règles du projet (CLAUDE.md et .claude/rules/) et le lot dans lots.md.

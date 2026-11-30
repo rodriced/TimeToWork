@@ -4,6 +4,7 @@ description: Vérifie la sécurité du repo en lecture seule : secrets, fichiers
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
+
 Tu vérifies la sécurité du repo. Tu ne modifies rien.
 
 1. Secrets : aucun jeton, clé ou mot de passe dans le code ni dans l'historique git.
