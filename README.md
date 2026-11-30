@@ -22,6 +22,8 @@ Publiez le contenu de `dist/` sur n'importe quel hébergement de fichiers statiq
 
 L'app est prévue pour être servie à la racine du domaine (`https://exemple.fr/`), pas dans un sous-dossier.
 
+**Version de démo** : construite avec `VITE_DEMO=true` (variable d'environnement du build, par exemple dans les réglages du projet Vercel), l'app affiche dans les Réglages un bouton « Charger les données de démo ». Il remplace toutes les données par huit semaines d'exemple. Le bouton est toujours visible avec `pnpm dev`.
+
 ### 2. Installer sur le téléphone
 
 - **iPhone (Safari)** : ouvrez l'adresse, bouton Partager → « Sur l'écran d'accueil ».

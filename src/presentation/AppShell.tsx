@@ -4,6 +4,7 @@ import type {
   AutoStartResult,
   AutoStartService,
   BalanceService,
+  DemoDataService,
   HalfDayService,
   PeriodService,
   SettingsService,
@@ -25,6 +26,7 @@ export type AppServices = {
   halfDays: HalfDayService
   workplace: WorkplaceService
   autoStart: AutoStartService
+  demo: DemoDataService
 }
 
 /** Action passed in the URL by a phone automation (`/?action=start`). */
@@ -39,9 +41,14 @@ const NAV: NavItem<Tab>[] = [
   { id: 'settings', label: 'Réglages', icon: SettingsIcon },
 ]
 
-type Props = { services: AppServices; initialAction?: AppAction }
+type Props = {
+  services: AppServices
+  initialAction?: AppAction
+  /** Shows the demo data loader in the settings (dev and demo deployments). */
+  demo?: boolean
+}
 
-export function AppShell({ services, initialAction }: Props) {
+export function AppShell({ services, initialAction, demo = false }: Props) {
   const [tab, setTab] = useState<Tab>('today')
   const [autoStart, setAutoStart] = useState<AutoStartResult | null>(null)
   const actionHandled = useRef(false)
@@ -85,7 +92,11 @@ export function AppShell({ services, initialAction }: Props) {
         {tab === 'calendar' && <CalendarScreen halfDays={services.halfDays} />}
         {tab === 'balance' && <BalanceScreen balance={services.balance} />}
         {tab === 'settings' && (
-          <SettingsScreen settings={services.settings} workplace={services.workplace} />
+          <SettingsScreen
+            settings={services.settings}
+            workplace={services.workplace}
+            demo={demo ? { service: services.demo, onLoaded: () => setTab('today') } : undefined}
+          />
         )}
       </main>
       <BottomNav items={NAV} current={tab} onSelect={setTab} />
