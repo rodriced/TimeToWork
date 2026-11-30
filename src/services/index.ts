@@ -3,6 +3,7 @@
 import { createApiHolidayRepository } from '@/data/apiHolidayRepository'
 import { browserLocation } from '@/data/browserLocation'
 import { db } from '@/data/db'
+import { createDexieAppDataStore } from '@/data/dexieAppDataStore'
 import { createDexieHalfDayRepository } from '@/data/dexieHalfDayRepository'
 import { createDexieSettingsRepository } from '@/data/dexieSettingsRepository'
 import { createDexieWorkPeriodRepository } from '@/data/dexieWorkPeriodRepository'
@@ -11,6 +12,7 @@ import { createGeoplateformeGeocoder } from '@/data/geoplateformeGeocoder'
 import { systemClock } from '@/data/systemClock'
 import { createAutoStartService } from '@/services/autoStartService'
 import { createBalanceService } from '@/services/balanceService'
+import { createDemoDataService } from '@/services/demoDataService'
 import { createHalfDayService } from '@/services/halfDayService'
 import { createHolidayService } from '@/services/holidayService'
 import { createPeriodService } from '@/services/periodService'
@@ -30,6 +32,7 @@ export type { Coordinates, Workplace } from '@/services/models/workplace'
 export type { WorkplaceService } from '@/services/workplaceService'
 export type { AutoStartResult, AutoStartService, OnOpenResult } from '@/services/autoStartService'
 export type { HalfDayService, MonthCalendar } from '@/services/halfDayService'
+export type { DemoDataService } from '@/services/demoDataService'
 export type { TodaySummary, WorkTimerService } from '@/services/workTimerService'
 export { dayGoalMs, halfDayGoalMs } from '@/services/balance'
 export { SettingsError } from '@/services/settingsService'
@@ -51,6 +54,7 @@ export const services = {
   periods: createPeriodService(workPeriods, systemClock),
   halfDays: createHalfDayService(halfDays, holidays, systemClock),
   workplace: createWorkplaceService(workplaceRepo, createGeoplateformeGeocoder(), browserLocation),
+  demo: createDemoDataService(createDexieAppDataStore(db), holidays, systemClock),
   autoStart: createAutoStartService({
     periods: workPeriods,
     settings,

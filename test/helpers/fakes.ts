@@ -1,7 +1,9 @@
+import type { AppData } from '@/services/models/appData'
 import type { Half, HalfDayEntry } from '@/services/models/halfDay'
 import type { Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
 import type { Coordinates, Workplace } from '@/services/models/workplace'
+import type { AppDataStore } from '@/services/ports/appDataStore'
 import type { Clock } from '@/services/ports/clock'
 import type { HalfDayRepository } from '@/services/ports/halfDayRepository'
 import type { SettingsRepository } from '@/services/ports/settingsRepository'
@@ -148,6 +150,15 @@ export function createFakeLocation(
     current: position,
     async getCurrentPosition() {
       return { ...this.current }
+    },
+  }
+}
+
+export function createInMemoryAppDataStore(): AppDataStore & { data: AppData | undefined } {
+  return {
+    data: undefined,
+    async replaceAll(data) {
+      this.data = structuredClone(data)
     },
   }
 }

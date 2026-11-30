@@ -11,6 +11,9 @@ function readAction(): AppAction | undefined {
 
 const initialAction = readAction()
 
+/** Demo deployments set `VITE_DEMO=true` at build time. */
+const demo = import.meta.env.DEV || import.meta.env.VITE_DEMO === 'true'
+
 export function App() {
-  return <AppShell services={services} initialAction={initialAction} />
+  return <AppShell services={services} initialAction={initialAction} demo={demo} />
 }

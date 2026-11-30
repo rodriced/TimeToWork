@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react'
-import type { HolidayZone, Settings, SettingsService, Weekday, WorkplaceService } from '@/services'
+import type {
+  DemoDataService,
+  HolidayZone,
+  Settings,
+  SettingsService,
+  Weekday,
+  WorkplaceService,
+} from '@/services'
 import { dayGoalMs, formatDuration, halfDayGoalMs, SettingsError } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
 import { Input } from '@/presentation/components/ui/input'
 import { Label } from '@/presentation/components/ui/label'
 import { AutomationHelp } from '@/presentation/AutomationHelp'
+import { DemoDataSetting } from '@/presentation/DemoDataSetting'
 import { ThemeSetting } from '@/presentation/ThemeSetting'
 import { WorkplaceSetting } from '@/presentation/WorkplaceSetting'
 
@@ -31,9 +39,13 @@ const ZONES: { zone: HolidayZone; label: string }[] = [
 
 type Status = { kind: 'saved' } | { kind: 'error'; message: string } | null
 
-type Props = { settings: SettingsService; workplace?: WorkplaceService }
+type Props = {
+  settings: SettingsService
+  workplace?: WorkplaceService
+  demo?: { service: DemoDataService; onLoaded: () => void }
+}
 
-export function SettingsScreen({ settings, workplace }: Props) {
+export function SettingsScreen({ settings, workplace, demo }: Props) {
   const [goalText, setGoalText] = useState<string | null>(null)
   const [workDays, setWorkDays] = useState<Weekday[]>([])
   const [holidayZone, setHolidayZone] = useState<HolidayZone>('metropole')
@@ -183,6 +195,8 @@ export function SettingsScreen({ settings, workplace }: Props) {
       )}
 
       <ThemeSetting />
+
+      {demo && <DemoDataSetting demo={demo.service} onLoaded={demo.onLoaded} />}
     </>
   )
 }

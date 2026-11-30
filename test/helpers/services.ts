@@ -1,6 +1,7 @@
 import type { AppServices } from '@/presentation/AppShell'
 import { createAutoStartService } from '@/services/autoStartService'
 import { createBalanceService } from '@/services/balanceService'
+import { createDemoDataService } from '@/services/demoDataService'
 import { createHalfDayService } from '@/services/halfDayService'
 import { createHolidayService } from '@/services/holidayService'
 import type { HalfDayEntry } from '@/services/models/halfDay'
@@ -13,6 +14,7 @@ import { createWorkplaceService } from '@/services/workplaceService'
 import type { Coordinates, Workplace } from '@/services/models/workplace'
 import {
   createFakeClock,
+  createInMemoryAppDataStore,
   createFakeGeocoder,
   createFakeLocation,
   createInMemoryHalfDayRepository,
@@ -46,6 +48,7 @@ export function createTestServices(
   const holidays = createHolidayService(createFakeHolidayRepository(), settingsRepo)
   const workplaceRepo = createInMemoryWorkplaceRepository(workplace)
   const location = createFakeLocation(position)
+  const appDataStore = createInMemoryAppDataStore()
   const services: AppServices = {
     timer: createWorkTimerService(periodRepo, clock),
     balance: createBalanceService(periodRepo, settingsRepo, halfDayRepo, holidays, clock),
@@ -53,6 +56,7 @@ export function createTestServices(
     periods: createPeriodService(periodRepo, clock),
     halfDays: createHalfDayService(halfDayRepo, holidays, clock),
     workplace: createWorkplaceService(workplaceRepo, createFakeGeocoder(), location),
+    demo: createDemoDataService(appDataStore, holidays, clock),
     autoStart: createAutoStartService({
       periods: periodRepo,
       settings: settingsRepo,
@@ -63,5 +67,14 @@ export function createTestServices(
       clock,
     }),
   }
-  return { clock, periodRepo, settingsRepo, halfDayRepo, workplaceRepo, location, services }
+  return {
+    clock,
+    periodRepo,
+    settingsRepo,
+    halfDayRepo,
+    workplaceRepo,
+    location,
+    appDataStore,
+    services,
+  }
 }
