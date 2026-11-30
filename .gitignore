@@ -26,3 +26,6 @@ dist-ssr
 # Test & PWA dev output
 coverage
 dev-dist
+
+# Playwright MCP output
+.playwright-mcp/
