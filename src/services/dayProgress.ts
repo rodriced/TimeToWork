@@ -25,6 +25,8 @@ export type DayProgress = {
   /** Shares of the day goal, for a progress ring: credit first, then work (capped at 1 together). */
   creditRatio: number
   workedRatio: number
+  /** Filling of the ring in percent (credit + work), as announced to assistive tech. */
+  percent: number
 }
 
 /** Today's progress towards the day goal, live: the running period counts up to `now`. */
@@ -52,5 +54,6 @@ export function dayProgress({
     estimatedEndAt: runningSince !== null && remainingMs > 0 ? now + remainingMs : null,
     creditRatio,
     workedRatio,
+    percent: Math.round((creditRatio + workedRatio) * 100),
   }
 }

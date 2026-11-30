@@ -13,7 +13,8 @@ type Props = {
   workedRatio: number
   /** Progress announced to assistive tech (0–100). */
   valueNow: number
-  creditClassName?: string
+  /** How the credit is split (e.g. leave in the morning, RTT in the afternoon), drawn in order. */
+  creditSegments?: { weight: number; className: string }[]
   progressClassName: string
   children: ReactNode
 }
@@ -35,11 +36,23 @@ function Arc({ ratio, offset, className }: { ratio: number; offset: number; clas
   )
 }
 
+/** Ring geometry: share the credited arc between segments in proportion to their weights. */
+function splitCredit(creditRatio: number, segments: { weight: number; className: string }[]) {
+  const total = segments.reduce((sum, s) => sum + s.weight, 0)
+  let offset = 0
+  return segments.map(({ weight, className }) => {
+    const ratio = total === 0 ? 0 : (creditRatio * weight) / total
+    const arc = { ratio, offset, className }
+    offset += ratio
+    return arc
+  })
+}
+
 export function ProgressRing({
   creditRatio,
   workedRatio,
   valueNow,
-  creditClassName = 'stroke-muted-foreground',
+  creditSegments = [],
   progressClassName,
   children,
 }: Props) {
@@ -61,7 +74,9 @@ export function ProgressRing({
           strokeWidth={STROKE}
           className="stroke-secondary"
         />
-        <Arc ratio={creditRatio} offset={0} className={creditClassName} />
+        {splitCredit(creditRatio, creditSegments).map(({ ratio, offset, className }, i) => (
+          <Arc key={i} ratio={ratio} offset={offset} className={className} />
+        ))}
         <Arc ratio={workedRatio} offset={creditRatio} className={progressClassName} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">

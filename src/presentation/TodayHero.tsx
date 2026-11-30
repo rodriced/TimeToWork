@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Play, Square } from 'lucide-react'
-import type { DayProgress, HalfDayType } from '@/services'
+import type { DayProgress, Overview } from '@/services'
 import { formatClock, formatDuration, timeOf } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
 import { Card, CardContent } from '@/presentation/components/ui/card'
@@ -10,7 +10,7 @@ import { ProgressRing } from '@/presentation/ProgressRing'
 type Props = {
   progress: DayProgress
   creditMs: number
-  credit: HalfDayType | 'holiday' | null
+  credits: Overview['today']['credits']
   /** Elapsed time of the running period, or null when stopped. */
   currentMs: number | null
   busy: boolean
@@ -19,9 +19,9 @@ type Props = {
 
 function RingCenter({
   progress,
-  creditMs,
+  credits,
   running,
-}: Pick<Props, 'progress' | 'creditMs'> & { running: boolean }) {
+}: Pick<Props, 'progress' | 'credits'> & { running: boolean }) {
   const label = 'text-sm font-medium text-muted-foreground'
   const value = 'text-5xl font-bold tracking-tight tabular-nums'
   const sub = 'text-xs text-muted-foreground'
@@ -29,7 +29,13 @@ function RingCenter({
   if (progress.goalMs === 0) {
     return (
       <>
-        <span className={label}>{creditMs > 0 ? "Journée d'absence" : 'Jour non travaillé'}</span>
+        <span className={label}>
+          {credits.some((c) => c.kind === 'holiday')
+            ? 'Jour férié'
+            : credits.length > 0
+              ? "Journée d'absence"
+              : 'Jour non travaillé'}
+        </span>
         <span className={value}>{formatDuration(progress.workedMs)}</span>
         <span className={sub}>travaillé</span>
       </>
@@ -81,9 +87,11 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function TodayHero({ progress, creditMs, credit, currentMs, busy, onToggle }: Props) {
+export function TodayHero({ progress, creditMs, credits, currentMs, busy, onToggle }: Props) {
   const running = currentMs !== null
-  const style = credit && creditStyle(credit)
+  const creditLabel = credits
+    .map(({ kind, ms }) => `${creditStyle(kind).label} ${formatDuration(ms)}`)
+    .join(' + ')
   const statValue = 'text-lg font-semibold tabular-nums'
 
   return (
@@ -91,15 +99,14 @@ export function TodayHero({ progress, creditMs, credit, currentMs, busy, onToggl
       <ProgressRing
         creditRatio={progress.creditRatio}
         workedRatio={progress.workedRatio}
-        valueNow={
-          progress.goalMs === 0
-            ? 100
-            : Math.round(Math.min(1, progress.workedMs / progress.goalMs) * 100)
-        }
-        creditClassName={style?.strokeClassName}
+        valueNow={progress.percent}
+        creditSegments={credits.map(({ kind, ms }) => ({
+          weight: ms,
+          className: creditStyle(kind).strokeClassName,
+        }))}
         progressClassName={progress.reached ? 'stroke-success' : 'stroke-primary'}
       >
-        <RingCenter progress={progress} creditMs={creditMs} running={running} />
+        <RingCenter progress={progress} credits={credits} running={running} />
       </ProgressRing>
 
       <CardContent className="grid w-full grid-cols-3 divide-x">
@@ -112,9 +119,9 @@ export function TodayHero({ progress, creditMs, credit, currentMs, busy, onToggl
           <output aria-label="Objectif du jour" className={statValue}>
             {formatDuration(progress.goalMs)}
           </output>
-          {style && creditMs > 0 && (
+          {creditMs > 0 && (
             <output aria-label="Crédit d'absence" className="text-xs text-muted-foreground">
-              {style.label} {formatDuration(creditMs)}
+              {creditLabel}
             </output>
           )}
         </Stat>

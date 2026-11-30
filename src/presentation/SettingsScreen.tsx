@@ -52,6 +52,7 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
   const [holidayZone, setHolidayZone] = useState<HolidayZone>('metropole')
   const [autoStartOnOpen, setAutoStartOnOpen] = useState(false)
   const [status, setStatus] = useState<Status>(null)
+  const [zoneError, setZoneError] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -90,9 +91,16 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
 
   /** Saved at once too: the zone has its own section. */
   async function changeZone(zone: HolidayZone) {
+    const previous = holidayZone
     setStatus(null)
+    setZoneError(false)
     setHolidayZone(zone)
-    await settings.save({ ...(await settings.get()), holidayZone: zone })
+    try {
+      await settings.save({ ...(await settings.get()), holidayZone: zone })
+    } catch {
+      setHolidayZone(previous)
+      setZoneError(true)
+    }
   }
 
   async function save() {
@@ -199,6 +207,11 @@ export function SettingsScreen({ settings, workplace, demo }: Props) {
               </Button>
             ))}
           </div>
+          {zoneError && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              La zone n'a pas pu être enregistrée.
+            </p>
+          )}
         </CardContent>
       </SettingsSection>
 

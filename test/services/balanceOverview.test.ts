@@ -64,7 +64,7 @@ describe('BalanceService.getOverview (lot 9)', () => {
     expect(overview.today).toEqual({
       dueMs: 7 * HOUR,
       creditMs: 3.5 * HOUR,
-      credit: 'rtt',
+      credits: [{ kind: 'rtt', ms: 3.5 * HOUR }],
       halves: { am: 'rtt', pm: 'onsite' },
     })
   })
@@ -72,7 +72,11 @@ describe('BalanceService.getOverview (lot 9)', () => {
   it('credits the full day on a public holiday', async () => {
     // Friday 25 Dec 2026.
     const overview = await setup(at(10, 0, 0, 55)).getOverview()
-    expect(overview.today).toMatchObject({ dueMs: 7 * HOUR, creditMs: 7 * HOUR, credit: 'holiday' })
+    expect(overview.today).toMatchObject({
+      dueMs: 7 * HOUR,
+      creditMs: 7 * HOUR,
+      credits: [{ kind: 'holiday', ms: 7 * HOUR }],
+    })
   })
 
   it('owes nothing before the first recorded day but still describes today', async () => {
@@ -82,7 +86,33 @@ describe('BalanceService.getOverview (lot 9)', () => {
       monthMs: 0,
       totalMs: 0,
       weekDays: [],
-      today: { dueMs: 7 * HOUR, creditMs: 0, credit: null, halves: { am: null, pm: null } },
+      today: { dueMs: 7 * HOUR, creditMs: 0, credits: [], halves: { am: null, pm: null } },
     })
+  })
+
+  it('lists each absent half-day, morning first, whatever the storage order', async () => {
+    const overview = await setup(at(15, 0, 0, 32), {
+      halfDays: [
+        { day: '2026-12-02', half: 'pm', type: 'rtt' },
+        { day: '2026-12-02', half: 'am', type: 'leave' },
+      ],
+    }).getOverview()
+    expect(overview.today.creditMs).toBe(7 * HOUR)
+    expect(overview.today.credits).toEqual([
+      { kind: 'leave', ms: 3.5 * HOUR },
+      { kind: 'rtt', ms: 3.5 * HOUR },
+    ])
+  })
+
+  it('starts the week days at the first recorded day', async () => {
+    // First period on Wednesday 2 Dec; today Friday 4 Dec.
+    const overview = await setup(at(10, 0, 0, 34), {
+      periods: [{ startedAt: at(9, 0, 0, 32), endedAt: at(17, 0, 0, 32) }],
+    }).getOverview()
+    expect(overview.weekDays).toEqual([
+      { day: '2026-12-02', balanceMs: HOUR },
+      { day: '2026-12-03', balanceMs: -7 * HOUR },
+    ])
+    expect(overview.weekMs).toBe(-6 * HOUR)
   })
 })

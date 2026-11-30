@@ -107,36 +107,40 @@ export function CalendarScreen({ halfDays, periods, today }: Props) {
                 >
                   <span
                     className={cn(
-                      'grid size-6 place-items-center rounded-full text-xs tabular-nums',
+                      'relative grid size-6 place-items-center rounded-full text-xs tabular-nums',
                       day === today && 'bg-primary font-semibold text-primary-foreground',
                     )}
                   >
                     {Number(day.slice(8))}
+                    {holiday && (
+                      <span
+                        aria-label={`Férié : ${holiday.name}`}
+                        title={holiday.name}
+                        className={cn(
+                          'absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2 ring-card',
+                          HOLIDAY_STYLE.className,
+                        )}
+                      />
+                    )}
                   </span>
-                  {holiday ? (
-                    <span
-                      aria-label={`Férié : ${holiday.name}`}
-                      title={holiday.name}
-                      className={cn('h-1.5 w-full rounded-full', HOLIDAY_STYLE.className)}
-                    />
-                  ) : (
-                    <span className="flex w-full gap-0.5">
-                      {HALVES.map(({ half, label }) => {
-                        const entry = entryOf(day, half)
-                        const type = entry && dayType(entry.type)
-                        return (
-                          <span
-                            key={half}
-                            aria-label={`${name}, ${label.toLowerCase()} : ${type?.label ?? 'non renseigné'}`}
-                            className={cn(
-                              'h-1.5 flex-1 rounded-full bg-secondary',
-                              type?.className,
-                            )}
-                          />
-                        )
-                      })}
-                    </span>
-                  )}
+                  <span className="flex w-full gap-0.5">
+                    {HALVES.map(({ half, label }) => {
+                      const entry = entryOf(day, half)
+                      const type = entry && dayType(entry.type)
+                      return (
+                        <span
+                          key={half}
+                          aria-label={`${name}, ${label.toLowerCase()} : ${type?.label ?? 'non renseigné'}`}
+                          className={cn(
+                            'h-1.5 flex-1 rounded-full bg-secondary',
+                            // An unset half of a holiday takes the holiday colour.
+                            !type && holiday && HOLIDAY_STYLE.className,
+                            type?.className,
+                          )}
+                        />
+                      )
+                    })}
+                  </span>
                 </Button>
               )
             })}

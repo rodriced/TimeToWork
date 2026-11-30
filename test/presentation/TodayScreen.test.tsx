@@ -156,3 +156,53 @@ describe('TodayScreen · day progress (lot 9)', () => {
     await waitFor(() => expect(text('Solde de la semaine')).toBe('+1:00'))
   })
 })
+
+describe('TodayScreen · review fixes (lot 9)', () => {
+  afterEach(() => cleanup())
+
+  it('reloads the new day after midnight', async () => {
+    const { clock } = renderScreen(at(23, 59, 58), [
+      { startedAt: at(8), endedAt: at(16) },
+      { startedAt: at(23), endedAt: null },
+    ])
+    await waitFor(() => expect(text("Travaillé aujourd'hui")).toBe('8:59'))
+
+    clock.advance(4_000)
+
+    await waitFor(() => expect(text("Travaillé aujourd'hui")).toBe('0:00'))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/1 décembre/)
+    expect(text('Objectif du jour')).toBe('7:00')
+  })
+
+  it('names both absences of a day of leave and RTT', async () => {
+    renderScreen(
+      at(10),
+      [],
+      [
+        { day: '2026-11-30', half: 'pm', type: 'rtt' },
+        { day: '2026-11-30', half: 'am', type: 'leave' },
+      ],
+    )
+
+    await waitFor(() => expect(text("Crédit d'absence")).toBe('Congés 3:30 + RTT 3:30'))
+    expect(screen.getByText("Journée d'absence")).toBeTruthy()
+  })
+
+  it('says public holiday on a holiday', async () => {
+    // Friday 25 Dec 2026.
+    renderScreen(at(10, 0, 0, 55))
+
+    expect(await screen.findByText('Jour férié')).toBeTruthy()
+  })
+
+  it('announces the same filling as the ring', async () => {
+    renderScreen(
+      at(15),
+      [{ startedAt: at(13), endedAt: at(14, 30) }],
+      [{ day: '2026-11-30', half: 'am', type: 'rtt' }],
+    )
+
+    const ring = await screen.findByRole('progressbar', { name: 'Progression du jour' })
+    expect(ring.getAttribute('aria-valuenow')).toBe('71')
+  })
+})

@@ -48,14 +48,17 @@ function DayChips({ halves, holiday }: { halves: Overview['today']['halves']; ho
 
 export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
   const { timer, balance } = services
-  const [day, setDay] = useState(() => toDayKey(timer.now()))
+  /** Day shown in the periods card, relative to today (follows today across midnight). */
+  const [dayOffset, setDayOffset] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [now, setNow] = useState(() => timer.now())
   const [busy, setBusy] = useState(false)
   // Bumped after any change so every card reloads its data.
   const [version, setVersion] = useState(0)
   const changed = useCallback(() => setVersion((v) => v + 1), [])
+  const todayKey = toDayKey(now)
 
+  // Reloads after a change, and when the day changes (app left open past midnight).
   useEffect(() => {
     let cancelled = false
     Promise.all([timer.getToday(), balance.getOverview()]).then(([today, overview]) => {
@@ -66,13 +69,13 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
     return () => {
       cancelled = true
     }
-  }, [timer, balance, version])
+  }, [timer, balance, version, todayKey])
 
   const running = loaded?.today.running ?? null
 
+  // Every tick while running; slower when stopped, only to notice midnight.
   useEffect(() => {
-    if (!running) return
-    const id = setInterval(() => setNow(timer.now()), tickMs)
+    const id = setInterval(() => setNow(timer.now()), running ? tickMs : tickMs * 30)
     return () => clearInterval(id)
   }, [running, timer, tickMs])
 
@@ -85,8 +88,6 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
       setBusy(false)
     }
   }
-
-  const todayKey = toDayKey(now)
 
   return (
     <>
@@ -101,7 +102,7 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
           <div className="flex flex-wrap gap-1.5">
             <DayChips
               halves={loaded.overview.today.halves}
-              holiday={loaded.overview.today.credit === 'holiday'}
+              holiday={loaded.overview.today.credits.some((c) => c.kind === 'holiday')}
             />
           </div>
         )}
@@ -118,7 +119,7 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
               now,
             })}
             creditMs={loaded.overview.today.creditMs}
-            credit={loaded.overview.today.credit}
+            credits={loaded.overview.today.credits}
             currentMs={running ? now - running.startedAt : null}
             busy={busy}
             onToggle={toggle}
@@ -132,10 +133,10 @@ export function TodayScreen({ services, tickMs = 1000, onOpenBalance }: Props) {
       )}
 
       <DayPeriodsCard
-        key={`day-${version}`}
+        key={`day-${version}-${todayKey}`}
         periods={services.periods}
-        day={day}
-        onDayChange={(offset) => setDay((current) => addDays(current, offset))}
+        day={addDays(todayKey, dayOffset)}
+        onDayChange={(offset) => setDayOffset((current) => current + offset)}
         onChange={changed}
       />
       <p className="px-3 text-center text-xs text-muted-foreground">

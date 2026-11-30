@@ -59,4 +59,19 @@ describe('BalanceScreen', () => {
     expect(within(weeks[1]!).getByTestId('week-bar').className).toContain('bg-destructive')
     expect(within(weeks[1]!).getByText('−2:00')).toBeTruthy()
   })
+
+  it('draws a surplus week as a positive bar (lot 9, criterion 8)', async () => {
+    // Mon 30 Nov → Fri 4 Dec: 8 h then 7 h; today Mon 7 Dec.
+    const { services } = createTestServices(at(12, 0, 0, 37), {
+      periods: [work(30, 8), work(31, 8), work(32, 7), work(33, 7), work(34, 7)],
+    })
+    render(<BalanceScreen balance={services.balance} />)
+
+    const weeks = await waitFor(() =>
+      within(screen.getByRole('list', { name: 'Semaines du mois' })).getAllByRole('listitem'),
+    )
+    expect(weeks).toHaveLength(1)
+    expect(within(weeks[0]!).getByTestId('week-bar').className).toContain('bg-success')
+    expect(within(weeks[0]!).getByText('+1:00')).toBeTruthy()
+  })
 })

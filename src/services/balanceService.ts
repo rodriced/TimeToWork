@@ -4,6 +4,7 @@ import {
   dayBalance,
   dayGoalMs,
   dueMs,
+  halfDayGoalMs,
   workedMs,
   type BalanceExtras,
 } from '@/services/balance'
@@ -54,8 +55,8 @@ export type Overview = {
   today: {
     dueMs: number
     creditMs: number
-    /** What gives the credit: a public holiday or the first absent half-day. */
-    credit: HalfDayType | 'holiday' | null
+    /** What gives the credit, morning first: a public holiday, or each absent half-day. */
+    credits: { kind: HalfDayType | 'holiday'; ms: number }[]
     halves: { am: HalfDayType | null; pm: HalfDayType | null }
   }
 }
@@ -160,13 +161,23 @@ export function createBalanceService(
 
       const todayHalves = (data.extras.halfDays ?? []).filter((entry) => entry.day === today)
       const halfOf = (half: 'am' | 'pm') => todayHalves.find((e) => e.half === half)?.type ?? null
+      const halves = { am: halfOf('am'), pm: halfOf('pm') }
       const credit = creditMs(today, data.settings, data.extras)
-      const absence = todayHalves.find((e) => ABSENCE_TYPES.includes(e.type))?.type ?? null
+      const credits: Overview['today']['credits'] =
+        credit === 0
+          ? []
+          : data.extras.holidays?.includes(today)
+            ? [{ kind: 'holiday', ms: credit }]
+            : [halves.am, halves.pm]
+                .filter(
+                  (type): type is HalfDayType => type !== null && ABSENCE_TYPES.includes(type),
+                )
+                .map((kind) => ({ kind, ms: halfDayGoalMs(data.settings) }))
       const todayInfo: Overview['today'] = {
         dueMs: dueMs(today, data.settings),
         creditMs: credit,
-        credit: credit === 0 ? null : data.extras.holidays?.includes(today) ? 'holiday' : absence,
-        halves: { am: halfOf('am'), pm: halfOf('pm') },
+        credits,
+        halves,
       }
       if (!first) return { weekMs: 0, monthMs: 0, totalMs: 0, weekDays: [], today: todayInfo }
 

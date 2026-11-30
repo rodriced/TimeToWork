@@ -18,6 +18,7 @@ describe('dayProgress', () => {
     expect(progress.remainingMs).toBe(90 * MINUTE)
     expect(progress.reached).toBe(false)
     expect(progress.workedRatio).toBeCloseTo(5.5 / 7)
+    expect(progress.percent).toBe(79)
     expect(progress.estimatedEndAt).toBeNull()
   })
 
@@ -75,6 +76,18 @@ describe('dayProgress', () => {
     expect(progress.workedRatio).toBeCloseTo(1 / 7)
   })
 
+  it('announces the same filling as the ring: credit plus work (review)', () => {
+    // RTT in the morning, 1:30 worked: (3:30 + 1:30) / 7:00 = 71 %.
+    const progress = dayProgress({
+      dueMs: DAY,
+      creditMs: HALF,
+      completedMs: 90 * MINUTE,
+      runningSince: null,
+      now: at(15),
+    })
+    expect(progress.percent).toBe(71)
+  })
+
   it('owes nothing on a day off', () => {
     const progress = dayProgress({
       dueMs: 0,
@@ -86,5 +99,6 @@ describe('dayProgress', () => {
     expect(progress.goalMs).toBe(0)
     expect(progress.remainingMs).toBe(0)
     expect(progress.reached).toBe(false)
+    expect(progress.percent).toBe(0)
   })
 })
