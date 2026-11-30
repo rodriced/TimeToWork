@@ -1,4 +1,13 @@
-import { balanceBetween, dayGoalMs, dueMs, workedMs, type BalanceExtras } from '@/services/balance'
+import {
+  balanceBetween,
+  creditMs,
+  dayBalance,
+  dayGoalMs,
+  dueMs,
+  halfDayGoalMs,
+  workedMs,
+  type BalanceExtras,
+} from '@/services/balance'
 import {
   addDays,
   dayKeyBounds,
@@ -10,6 +19,7 @@ import {
   type MonthKey,
 } from '@/services/calendar'
 import type { HolidayService } from '@/services/holidayService'
+import { ABSENCE_TYPES, type HalfDayType } from '@/services/models/halfDay'
 import { DEFAULT_SETTINGS, type Settings } from '@/services/models/settings'
 import type { WorkPeriod } from '@/services/models/workPeriod'
 import type { Clock } from '@/services/ports/clock'
@@ -35,10 +45,29 @@ export type MonthSummary = {
   totalMs: number
 }
 
+/** Home screen: balances of finished days, plus what is owed today. */
+export type Overview = {
+  weekMs: number
+  monthMs: number
+  totalMs: number
+  /** Balance of each finished day of the current week. */
+  weekDays: { day: DayKey; balanceMs: number }[]
+  today: {
+    dueMs: number
+    creditMs: number
+    /** What gives the credit, morning first: a public holiday, or each absent half-day. */
+    credits: { kind: HalfDayType | 'holiday'; ms: number }[]
+    /** Worked day, public holiday, full day of absence, or day off (nothing owed). */
+    kind: 'worked' | 'holiday' | 'absence' | 'off'
+    halves: { am: HalfDayType | null; pm: HalfDayType | null }
+  }
+}
+
 export type BalanceService = {
   currentMonth(): MonthKey
   getWeek(): Promise<WeekSummary>
   getMonth(month: MonthKey): Promise<MonthSummary>
+  getOverview(): Promise<Overview>
 }
 
 type BalanceData = { settings: Settings; periods: WorkPeriod[]; extras: BalanceExtras }
@@ -121,6 +150,53 @@ export function createBalanceService(
         balanceMs: balance(data, monthStart, monthEnd, first, today),
         weeks,
         totalMs: balance(data, first, today, first, today),
+      }
+    },
+
+    async getOverview() {
+      const today = toDayKey(clock.now())
+      const monday = startOfWeek(today)
+      const [monthStart, monthEnd] = monthBounds(toMonthKey(today))
+      const first = await firstRecordedDay()
+      const from = first ? minDay(first, minDay(monday, monthStart)) : today
+      const data = await load(from, addDays(today, 1))
+
+      const todayHalves = (data.extras.halfDays ?? []).filter((entry) => entry.day === today)
+      const halfOf = (half: 'am' | 'pm') => todayHalves.find((e) => e.half === half)?.type ?? null
+      const halves = { am: halfOf('am'), pm: halfOf('pm') }
+      const credit = creditMs(today, data.settings, data.extras)
+      const credits: Overview['today']['credits'] =
+        credit === 0
+          ? []
+          : data.extras.holidays?.includes(today)
+            ? [{ kind: 'holiday', ms: credit }]
+            : [halves.am, halves.pm]
+                .filter(
+                  (type): type is HalfDayType => type !== null && ABSENCE_TYPES.includes(type),
+                )
+                .map((kind) => ({ kind, ms: halfDayGoalMs(data.settings) }))
+      const due = dueMs(today, data.settings)
+      const kind: Overview['today']['kind'] =
+        due === 0
+          ? 'off'
+          : credits.some((c) => c.kind === 'holiday')
+            ? 'holiday'
+            : credit >= due
+              ? 'absence'
+              : 'worked'
+      const todayInfo: Overview['today'] = { dueMs: due, creditMs: credit, credits, kind, halves }
+      if (!first) return { weekMs: 0, monthMs: 0, totalMs: 0, weekDays: [], today: todayInfo }
+
+      const weekDays: Overview['weekDays'] = []
+      for (let day = maxDay(monday, first); day < today; day = addDays(day, 1)) {
+        weekDays.push({ day, balanceMs: dayBalance(day, data.periods, data.settings, data.extras) })
+      }
+      return {
+        weekMs: balance(data, monday, today, first, today),
+        monthMs: balance(data, monthStart, monthEnd, first, today),
+        totalMs: balance(data, first, today, first, today),
+        weekDays,
+        today: todayInfo,
       }
     },
   }

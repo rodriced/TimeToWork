@@ -1,19 +1,34 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { DayKey, Half, HalfDayEntry, HalfDayService, MonthCalendar } from '@/services'
+import type {
+  DayKey,
+  Half,
+  HalfDayEntry,
+  HalfDayService,
+  MonthCalendar,
+  PeriodService,
+} from '@/services'
 import { addMonths } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
-import { Card, CardContent } from '@/presentation/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
 import { DaySheet } from '@/presentation/DaySheet'
-import { DAY_TYPES, dayType, HALVES } from '@/presentation/dayTypes'
+import { DAY_TYPES, dayType, HALVES, HOLIDAY_STYLE } from '@/presentation/dayTypes'
 import { formatMonth, formatShortDay } from '@/presentation/format'
 import { cn } from '@/presentation/lib/utils'
 
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
-type Props = { halfDays: HalfDayService }
+type Props = {
+  halfDays: HalfDayService
+  /** Shows the periods of the selected day in its sheet. */
+  periods?: PeriodService
+  /** Today, highlighted in the grid; checked again every `tickMs` to follow midnight. */
+  getToday?: () => DayKey
+  tickMs?: number
+}
 
-export function CalendarScreen({ halfDays }: Props) {
+export function CalendarScreen({ halfDays, periods, getToday, tickMs = 60_000 }: Props) {
+  const [today, setToday] = useState(() => getToday?.())
   const [month, setMonth] = useState(() => halfDays.currentMonth())
   const [calendar, setCalendar] = useState<MonthCalendar | null>(null)
   const [version, setVersion] = useState(0)
@@ -29,36 +44,56 @@ export function CalendarScreen({ halfDays }: Props) {
     }
   }, [halfDays, month, version])
 
+  useEffect(() => {
+    if (!getToday) return
+    const id = setInterval(() => setToday(getToday()), tickMs)
+    return () => clearInterval(id)
+  }, [getToday, tickMs])
+
   const entryOf = (day: DayKey, half: Half): HalfDayEntry | undefined =>
     calendar?.entries.find((e) => e.day === day && e.half === half)
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Mois précédent"
-          onClick={() => setMonth((m) => addMonths(m, -1))}
-        >
-          <ChevronLeft />
+      <header className="flex items-end justify-between gap-2 px-1">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Demi-journées</p>
+          <h1 className="text-3xl font-bold tracking-tight">Calendrier</h1>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setMonth(halfDays.currentMonth())}>
+          Aujourd'hui
         </Button>
-        <h1 className="text-xl font-bold first-letter:uppercase">{formatMonth(month)}</h1>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Mois suivant"
-          onClick={() => setMonth((m) => addMonths(m, 1))}
-        >
-          <ChevronRight />
-        </Button>
-      </div>
+      </header>
 
-      {calendar?.month === month && (
-        <Card>
+      <Card className="shadow-sm">
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Mois précédent"
+            onClick={() => setMonth((m) => addMonths(m, -1))}
+          >
+            <ChevronLeft />
+          </Button>
+          <CardTitle className="text-base first-letter:uppercase">{formatMonth(month)}</CardTitle>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Mois suivant"
+            onClick={() => setMonth((m) => addMonths(m, 1))}
+          >
+            <ChevronRight />
+          </Button>
+        </CardHeader>
+
+        {calendar?.month === month && (
           <CardContent className="grid grid-cols-7 gap-1 px-2">
             {WEEKDAYS.map((label, i) => (
-              <span key={i} className="text-center text-xs text-muted-foreground" aria-hidden>
+              <span
+                key={i}
+                className="pb-1 text-center text-xs font-medium text-muted-foreground"
+                aria-hidden
+              >
                 {label}
               </span>
             ))}
@@ -71,57 +106,77 @@ export function CalendarScreen({ halfDays }: Props) {
                   key={day}
                   variant="ghost"
                   aria-label={name}
+                  aria-current={day === today ? 'date' : undefined}
                   onClick={() => setSelected(day)}
                   className={cn(
-                    'h-14 flex-col gap-0.5 rounded-md border p-1',
-                    !inMonth && 'opacity-40',
+                    'h-14 flex-col justify-between gap-1 rounded-lg px-1 py-1.5',
+                    !inMonth && 'opacity-30',
                   )}
                 >
-                  <span className="flex items-center gap-1 text-xs tabular-nums">
+                  <span
+                    className={cn(
+                      'relative grid size-6 place-items-center rounded-full text-xs tabular-nums',
+                      day === today && 'bg-primary font-semibold text-primary-foreground',
+                    )}
+                  >
                     {Number(day.slice(8))}
                     {holiday && (
                       <span
                         aria-label={`Férié : ${holiday.name}`}
                         title={holiday.name}
-                        className="size-1.5 rounded-full bg-day-holiday"
+                        className={cn(
+                          'absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2 ring-card',
+                          HOLIDAY_STYLE.className,
+                        )}
                       />
                     )}
                   </span>
-                  {HALVES.map(({ half, label }) => {
-                    const entry = entryOf(day, half)
-                    const type = entry && dayType(entry.type)
-                    return (
-                      <span
-                        key={half}
-                        aria-label={`${name}, ${label.toLowerCase()} : ${type?.label ?? 'non renseigné'}`}
-                        className={cn('h-1.5 w-full rounded-full bg-muted', type?.className)}
-                      />
-                    )
-                  })}
+                  <span className="flex w-full gap-0.5">
+                    {HALVES.map(({ half, label }) => {
+                      const entry = entryOf(day, half)
+                      const type = entry && dayType(entry.type)
+                      return (
+                        <span
+                          key={half}
+                          aria-label={`${name}, ${label.toLowerCase()} : ${type?.label ?? 'non renseigné'}`}
+                          className={cn(
+                            'h-1.5 flex-1 rounded-full bg-secondary',
+                            // An unset half of a holiday takes the holiday colour.
+                            !type && holiday && HOLIDAY_STYLE.className,
+                            type?.className,
+                          )}
+                        />
+                      )
+                    })}
+                  </span>
                 </Button>
               )
             })}
           </CardContent>
-        </Card>
-      )}
+        )}
+      </Card>
 
-      <ul className="flex flex-wrap gap-2" aria-label="Légende">
-        {DAY_TYPES.map(({ type, label, className }) => (
-          <li key={type} className="flex items-center gap-1.5 text-xs">
-            <span className={cn('size-2.5 rounded-full', className)} aria-hidden />
-            {label}
-          </li>
-        ))}
-        <li className="flex items-center gap-1.5 text-xs">
-          <span className="size-2.5 rounded-full bg-day-holiday" aria-hidden />
-          Férié
-        </li>
-      </ul>
+      <Card size="sm" className="shadow-sm">
+        <CardContent className="flex flex-col gap-2">
+          <ul className="flex flex-wrap gap-x-3 gap-y-1.5" aria-label="Légende">
+            {[...DAY_TYPES, HOLIDAY_STYLE].map(({ label, className }) => (
+              <li key={label} className="flex items-center gap-1.5 text-xs">
+                <span className={cn('size-2.5 rounded-full', className)} aria-hidden />
+                {label}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Gauche : matin · droite : après-midi. Touchez un jour pour le modifier.
+          </p>
+        </CardContent>
+      </Card>
 
       {selected && (
         <DaySheet
           day={selected}
           entries={calendar?.entries.filter((e) => e.day === selected) ?? []}
+          periods={periods}
           onSet={async (half, type) => {
             await halfDays.set(selected, half, type)
             setVersion((v) => v + 1)

@@ -8,8 +8,8 @@ export type ThemePreference = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
 
 const THEME_COLORS: Record<ResolvedTheme, string> = {
-  light: '#ffffff',
-  dark: '#0f172a',
+  light: '#f4f6f9',
+  dark: '#0b1120',
 }
 
 const listeners = new Set<() => void>()

@@ -37,6 +37,16 @@ describe('AppShell', () => {
     fireEvent.click(screen.getByRole('button', { name: "Aujourd'hui" }))
 
     await waitFor(() => expect(weekBalance().textContent).toBe('−3:00'))
-    expect(screen.getByLabelText('Objectif par jour').textContent).toBe('7:48')
+    fireEvent.click(screen.getByRole('button', { name: 'Solde' }))
+    await waitFor(() => expect(screen.getByLabelText('Objectif par jour').textContent).toBe('7:48'))
+  })
+
+  it('opens the balance tab from a home tile (lot 9, criterion 6)', async () => {
+    const { services } = createTestServices(at(10, 0, 0, 35), { periods: week36 })
+    render(<AppShell services={services} />)
+
+    fireEvent.click(await screen.findByLabelText('Solde du mois'))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Solde' })).toBeTruthy()
   })
 })

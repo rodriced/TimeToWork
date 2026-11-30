@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { DemoDataService } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
+import { CardContent } from '@/presentation/components/ui/card'
+import { SettingsSection } from '@/presentation/SettingsSection'
 import {
   Dialog,
   DialogClose,
@@ -30,10 +31,7 @@ export function DemoDataSetting({ demo, onLoaded }: Props) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Données de démo</CardTitle>
-      </CardHeader>
+    <SettingsSection title="Données de démo">
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
           Huit semaines d'horaires, des congés, un RTT et du télétravail, pour essayer l'app.
@@ -64,6 +62,6 @@ export function DemoDataSetting({ demo, onLoaded }: Props) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </SettingsSection>
   )
 }

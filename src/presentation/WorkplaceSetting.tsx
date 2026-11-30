@@ -3,7 +3,8 @@ import { LocateFixed } from 'lucide-react'
 import type { Workplace, WorkplaceService } from '@/services'
 import { formatCoordinates, WorkplaceError } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/presentation/components/ui/card'
+import { CardContent } from '@/presentation/components/ui/card'
+import { SettingsSection } from '@/presentation/SettingsSection'
 import { Input } from '@/presentation/components/ui/input'
 import { Label } from '@/presentation/components/ui/label'
 
@@ -44,10 +45,7 @@ export function WorkplaceSetting({ workplace }: { workplace: WorkplaceService })
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Lieu de travail</CardTitle>
-      </CardHeader>
+    <SettingsSection title="Lieu de travail">
       <CardContent className="flex flex-col gap-5">
         {current ? (
           <p aria-label="Lieu enregistré" className="text-sm">
@@ -132,6 +130,6 @@ export function WorkplaceSetting({ workplace }: { workplace: WorkplaceService })
           </p>
         )}
       </CardContent>
-    </Card>
+    </SettingsSection>
   )
 }

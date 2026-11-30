@@ -1,4 +1,4 @@
-import type { DayKey, Half, HalfDayEntry, HalfDayType } from '@/services'
+import type { DayKey, Half, HalfDayEntry, HalfDayType, PeriodService } from '@/services'
 import { Button } from '@/presentation/components/ui/button'
 import {
   Sheet,
@@ -7,20 +7,26 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/presentation/components/ui/sheet'
+import { DayPeriodsCard } from '@/presentation/DayPeriodsCard'
 import { DAY_TYPES, HALVES } from '@/presentation/dayTypes'
 import { formatDayLabel } from '@/presentation/format'
 
 type Props = {
   day: DayKey
   entries: HalfDayEntry[]
+  /** When set, the sheet also lists the periods of the day. */
+  periods?: PeriodService
   onSet: (half: Half, type: HalfDayType | null) => Promise<void>
   onClose: () => void
 }
 
-export function DaySheet({ day, entries, onSet, onClose }: Props) {
+export function DaySheet({ day, entries, periods, onSet, onClose }: Props) {
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="bottom" className="pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <SheetContent
+        side="bottom"
+        className="max-h-[85dvh] overflow-y-auto rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
         <SheetHeader>
           <SheetTitle className="first-letter:uppercase">{formatDayLabel(day)}</SheetTitle>
           <SheetDescription>Type de chaque demi-journée.</SheetDescription>
@@ -37,7 +43,8 @@ export function DaySheet({ day, entries, onSet, onClose }: Props) {
                     <Button
                       key={type}
                       size="sm"
-                      variant={current === type ? 'default' : 'outline'}
+                      className="rounded-full aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:font-semibold"
+                      variant="outline"
                       aria-pressed={current === type}
                       onClick={() => onSet(half, type)}
                     >
@@ -47,6 +54,7 @@ export function DaySheet({ day, entries, onSet, onClose }: Props) {
                   ))}
                   <Button
                     size="sm"
+                    className="rounded-full"
                     variant={current === null ? 'secondary' : 'ghost'}
                     aria-pressed={current === null}
                     onClick={() => onSet(half, null)}
@@ -57,6 +65,7 @@ export function DaySheet({ day, entries, onSet, onClose }: Props) {
               </div>
             )
           })}
+          {periods && <DayPeriodsCard periods={periods} day={day} className="shadow-none" />}
         </div>
       </SheetContent>
     </Sheet>

@@ -52,4 +52,16 @@ describe('CalendarScreen · holidays', () => {
     await screen.findByText('Réglages enregistrés')
     expect((await settingsRepo.get())?.holidayZone).toBe('alsace-moselle')
   })
+
+  it('keeps the half-days of a holiday visible (review)', async () => {
+    const { services } = createTestServices(at(10), {
+      halfDays: [{ day: '2026-12-25', half: 'am', type: 'leave' }],
+    })
+    render(<CalendarScreen halfDays={services.halfDays} />)
+    await openMonth(1) // December
+
+    await holidayIn('25 décembre', 'Jour de Noël')
+    expect(screen.getByLabelText('25 décembre, matin : Congés').className).toContain('bg-day-leave')
+    expect(screen.getByLabelText('25 décembre, après-midi : non renseigné')).toBeTruthy()
+  })
 })

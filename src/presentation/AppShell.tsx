@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Scale, Settings as SettingsIcon, Timer } from 'lucide-react'
+import { toDayKey } from '@/services'
 import type {
   AutoStartResult,
   AutoStartService,
@@ -53,6 +54,7 @@ export function AppShell({ services, initialAction, demo = false }: Props) {
   const [autoStart, setAutoStart] = useState<AutoStartResult | null>(null)
   const actionHandled = useRef(false)
   const checking = useRef(false)
+  const getToday = useCallback(() => toDayKey(services.timer.now()), [services])
 
   useEffect(() => {
     // Ref guard: run once even when StrictMode replays effects.
@@ -81,15 +83,25 @@ export function AppShell({ services, initialAction, demo = false }: Props) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <main className="flex flex-1 flex-col gap-6 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+      <main className="flex flex-1 flex-col gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
         {autoStart && tab === 'today' && (
           <AutoStartBanner result={autoStart} onClose={() => setAutoStart(null)} />
         )}
         {tab === 'today' && (
           // Remount after an auto start so the cards show the new period.
-          <TodayScreen key={autoStart?.kind ?? 'none'} services={services} />
+          <TodayScreen
+            key={autoStart?.kind ?? 'none'}
+            services={services}
+            onOpenBalance={() => setTab('balance')}
+          />
         )}
-        {tab === 'calendar' && <CalendarScreen halfDays={services.halfDays} />}
+        {tab === 'calendar' && (
+          <CalendarScreen
+            halfDays={services.halfDays}
+            periods={services.periods}
+            getToday={getToday}
+          />
+        )}
         {tab === 'balance' && <BalanceScreen balance={services.balance} />}
         {tab === 'settings' && (
           <SettingsScreen
