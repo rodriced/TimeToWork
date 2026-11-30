@@ -1,12 +1,12 @@
 #!/bin/bash
-# PostToolUse sur Edit|Write : lance ESLint sur le fichier que l'agent vient de modifier.
+# PostToolUse sur Edit|Write : lance oxlint sur le fichier que l'agent vient de modifier.
 fichier=$(jq -r '.tool_input.file_path // empty')
 case "$fichier" in
   *.ts|*.tsx|*.js|*.jsx) ;;
   *) exit 0 ;;
 esac
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 1
-if ! sortie=$(npx oxlint --deny-warnings "$fichier" 2>&1); then
+if ! sortie=$(pnpm exec oxlint --deny-warnings "$fichier" 2>&1); then
   echo "Lint en échec sur $fichier :" >&2
   echo "$sortie" >&2
   exit 2
