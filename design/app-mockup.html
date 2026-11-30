@@ -1,0 +1,1891 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TimeToWork · Maquette refonte</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ---------- Mockup page (not part of the design system) ---------- */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Inter', system-ui, sans-serif;
+        background: #e4e4e7;
+        color: #18181b;
+      }
+      .page-header {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 24px 0;
+      }
+      .page-header h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+      .page-header p {
+        margin: 0;
+        color: #52525b;
+        font-size: 14px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 16px;
+        align-items: center;
+      }
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #52525b;
+      }
+      .seg-ctl {
+        display: inline-flex;
+        background: #fff;
+        border: 1px solid #d4d4d8;
+        border-radius: 8px;
+        padding: 2px;
+      }
+      .seg-ctl button {
+        border: 0;
+        background: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font: inherit;
+        color: #3f3f46;
+        cursor: pointer;
+      }
+      .seg-ctl button[aria-pressed='true'] {
+        background: #18181b;
+        color: #fff;
+      }
+      .stage {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 40px;
+        padding: 24px;
+      }
+      .phone-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .phone-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #3f3f46;
+      }
+      .phone {
+        width: 390px;
+        height: 844px;
+        border: 10px solid #111;
+        border-radius: 52px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+      }
+
+      /* ---------- Direction A · "Sobre pro" evolved (tokens from src/index.css) ---------- */
+      .dir-a {
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-heading: var(--font-sans);
+        --font-num: var(--font-sans);
+        --heading-weight: 700;
+        --radius: 0.75rem;
+
+        --background: #f4f6f9;
+        --foreground: #0f172a;
+        --card: #ffffff;
+        --card-foreground: #0f172a;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --secondary: #eef2f7;
+        --secondary-foreground: #0f172a;
+        --muted: #f6f7f9;
+        --muted-foreground: #64748b;
+        --border: #e2e8f0;
+        --destructive: #dc2626;
+        --success: #16a34a;
+        --warning: #d97706;
+        /* New tokens */
+        --progress: var(--primary);
+        --hero: var(--card);
+        --hero-foreground: var(--foreground);
+        --hero-muted: var(--muted-foreground);
+        --hero-track: #e8edf4;
+        --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.04);
+
+        --day-onsite: #2563eb;
+        --day-remote: #7c3aed;
+        --day-leave: #0891b2;
+        --day-rtt: #16a34a;
+        --day-sick: #dc2626;
+        --day-other: #64748b;
+        --day-holiday: #d97706;
+      }
+      .dir-a.dark {
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #1e293b;
+        --card-foreground: #f1f5f9;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #273449;
+        --secondary-foreground: #f1f5f9;
+        --muted: #1e293b;
+        --muted-foreground: #94a3b8;
+        --border: #334155;
+        --destructive: #ef4444;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --hero-track: #273449;
+        --shadow: none;
+
+        --day-onsite: #60a5fa;
+        --day-remote: #a78bfa;
+        --day-leave: #22d3ee;
+        --day-rtt: #4ade80;
+        --day-sick: #f87171;
+        --day-other: #94a3b8;
+        --day-holiday: #fbbf24;
+      }
+
+      /* ---------- Direction B · New direction: ink + lime, warm neutrals ---------- */
+      .dir-b {
+        --font-sans: 'Inter', system-ui, sans-serif;
+        --font-heading: 'Space Grotesk', var(--font-sans);
+        --font-num: 'Space Grotesk', var(--font-sans);
+        --heading-weight: 600;
+        --radius: 1.25rem;
+
+        --background: #f3f1ec;
+        --foreground: #1c1917;
+        --card: #fffdf9;
+        --card-foreground: #1c1917;
+        --primary: #1c1917;
+        --primary-foreground: #fafaf9;
+        --secondary: #ebe7df;
+        --secondary-foreground: #1c1917;
+        --muted: #f0ede6;
+        --muted-foreground: #78716c;
+        --border: #e5e0d6;
+        --destructive: #e11d48;
+        --success: #15803d;
+        --warning: #c2410c;
+        --progress: #a3e635;
+        --hero: #1c1917;
+        --hero-foreground: #fafaf9;
+        --hero-muted: #a8a29e;
+        --hero-track: #2e2a27;
+        --shadow: none;
+
+        --day-onsite: #0ea5e9;
+        --day-remote: #8b5cf6;
+        --day-leave: #14b8a6;
+        --day-rtt: #84cc16;
+        --day-sick: #f43f5e;
+        --day-other: #a8a29e;
+        --day-holiday: #f59e0b;
+      }
+      .dir-b.dark {
+        --background: #0c0b0a;
+        --foreground: #fafaf9;
+        --card: #1a1817;
+        --card-foreground: #fafaf9;
+        --primary: #d9f99d;
+        --primary-foreground: #1a2e05;
+        --secondary: #292524;
+        --secondary-foreground: #fafaf9;
+        --muted: #1f1d1b;
+        --muted-foreground: #a8a29e;
+        --border: #2e2a27;
+        --destructive: #fb7185;
+        --success: #4ade80;
+        --warning: #fb923c;
+        --progress: #a3e635;
+        --hero: #1a1817;
+        --hero-foreground: #fafaf9;
+        --hero-muted: #a8a29e;
+        --hero-track: #2e2a27;
+
+        --day-onsite: #38bdf8;
+        --day-remote: #a78bfa;
+        --day-leave: #2dd4bf;
+        --day-rtt: #a3e635;
+        --day-sick: #fb7185;
+        --day-other: #a8a29e;
+        --day-holiday: #fbbf24;
+      }
+
+      /* ---------- App ---------- */
+      .screen {
+        position: absolute;
+        inset: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+      }
+      .num {
+        font-family: var(--font-num);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+      }
+      .statusbar {
+        height: 47px; /* safe-area-inset-top */
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 4px 16px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        scrollbar-width: none;
+      }
+      .content > * {
+        flex-shrink: 0;
+      }
+      .content::-webkit-scrollbar {
+        display: none;
+      }
+      .title-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 4px 4px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        color: var(--muted-foreground);
+        font-weight: 500;
+      }
+      h1.title {
+        margin: 2px 0 0;
+        font-family: var(--font-heading);
+        font-weight: var(--heading-weight);
+        font-size: 28px;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 0 4px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 500;
+        background: var(--card);
+        border: 1px solid var(--border);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        flex: none;
+      }
+      .card {
+        background: var(--card);
+        color: var(--card-foreground);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .card-title {
+        font-family: var(--font-heading);
+        font-weight: var(--heading-weight);
+        font-size: 16px;
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted-foreground);
+      }
+      .small {
+        font-size: 12.5px;
+      }
+      .pos {
+        color: var(--success);
+      }
+      .neg {
+        color: var(--destructive);
+      }
+
+      /* Hero */
+      .hero {
+        background: var(--hero);
+        color: var(--hero-foreground);
+        border-radius: calc(var(--radius) * 1.4);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 20px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .dir-b .hero {
+        border-color: transparent;
+      }
+      .ring-wrap {
+        position: relative;
+        width: 216px;
+        height: 216px;
+      }
+      .ring-wrap svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .ring-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 2px;
+      }
+      .ring-label {
+        font-size: 13px;
+        color: var(--hero-muted);
+        font-weight: 500;
+      }
+      .ring-value {
+        font-size: 52px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .dir-a .ring-value {
+        font-weight: 700;
+      }
+      .ring-sub {
+        font-size: 12.5px;
+        color: var(--hero-muted);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        text-align: center;
+      }
+      .stats > div + div {
+        border-left: 1px solid var(--hero-track);
+      }
+      .stat-label {
+        font-size: 11.5px;
+        color: var(--hero-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 500;
+      }
+      .stat-value {
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: calc(var(--radius) * 0.8);
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+      }
+      .btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .btn-ghost {
+        background: none;
+        color: inherit;
+        padding: 0 10px;
+      }
+      .btn-outline {
+        background: none;
+        border-color: var(--border);
+        color: inherit;
+      }
+      .btn-icon {
+        width: 44px;
+        padding: 0;
+        background: none;
+        color: var(--muted-foreground);
+      }
+      .btn-danger-soft {
+        background: color-mix(in oklab, var(--destructive) 14%, transparent);
+        color: var(--destructive);
+      }
+      .btn-block {
+        width: 100%;
+      }
+      .btn-big {
+        height: 56px;
+        font-size: 17px;
+        border-radius: 999px;
+      }
+      .dir-b .hero .btn-primary {
+        background: var(--progress);
+        color: #1a2e05;
+      }
+      .hint {
+        font-size: 12.5px;
+        color: var(--hero-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: -6px;
+      }
+      .hint svg {
+        width: 14px;
+        height: 14px;
+      }
+      .pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--success);
+        box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent);
+        animation: pulse 1.6s infinite;
+      }
+      @keyframes pulse {
+        70% {
+          box-shadow: 0 0 0 8px transparent;
+        }
+      }
+
+      /* KPI */
+      .kpis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .kpi {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .kpi-value {
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 1.15;
+      }
+      .kpi svg {
+        margin-top: 8px;
+        width: 100%;
+        height: 36px;
+      }
+      .row-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        cursor: pointer;
+      }
+      .row-link svg {
+        width: 18px;
+        height: 18px;
+        color: var(--muted-foreground);
+      }
+
+      /* Periods */
+      .periods {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .periods li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        border-top: 1px solid var(--border);
+      }
+      .periods li:first-child {
+        border-top: 0;
+      }
+      .periods .range {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .bar-dot {
+        width: 4px;
+        height: 24px;
+        border-radius: 4px;
+        background: var(--progress);
+      }
+      .empty {
+        padding: 12px 0;
+        font-size: 14px;
+        color: var(--muted-foreground);
+      }
+      .footnote {
+        font-size: 12px;
+        color: var(--muted-foreground);
+        text-align: center;
+        padding: 0 12px;
+      }
+
+      /* Bottom nav */
+      .nav {
+        flex: none;
+        display: flex;
+        border-top: 1px solid var(--border);
+        background: color-mix(in oklab, var(--card) 88%, transparent);
+        backdrop-filter: blur(12px);
+        padding-bottom: 26px; /* safe-area-inset-bottom */
+      }
+      .nav button {
+        flex: 1;
+        min-height: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted-foreground);
+        cursor: pointer;
+      }
+      .nav button svg {
+        width: 22px;
+        height: 22px;
+      }
+      .nav button[aria-current='page'] {
+        color: var(--primary);
+      }
+      .dir-b .nav button[aria-current='page'] {
+        color: var(--foreground);
+      }
+      .dir-b .nav button[aria-current='page'] svg {
+        background: var(--progress);
+        color: #1a2e05;
+        border-radius: 999px;
+        padding: 3px 14px;
+        width: 52px;
+        height: 28px;
+      }
+
+      /* Calendar */
+      .month-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .month-nav .card-title::first-letter {
+        text-transform: capitalize;
+      }
+      .cal {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .cal-head {
+        text-align: center;
+        font-size: 11.5px;
+        color: var(--muted-foreground);
+        font-weight: 500;
+        padding-bottom: 4px;
+      }
+      .cal-cell {
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        aspect-ratio: 1 / 1.15;
+        border-radius: calc(var(--radius) * 0.6);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 4px 7px;
+        cursor: pointer;
+      }
+      .cal-cell:hover {
+        background: var(--muted);
+      }
+      .cal-cell.out {
+        visibility: hidden;
+      }
+      .cal-cell.weekend {
+        color: var(--muted-foreground);
+      }
+      .cal-cell.today .cal-num {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .cal-num {
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .halves {
+        display: flex;
+        gap: 2px;
+        width: 100%;
+        padding: 0 3px;
+      }
+      .halves span {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--secondary);
+      }
+      .halves span.none {
+        background: transparent;
+        outline: 1px dashed var(--border);
+        outline-offset: -1px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        font-size: 12.5px;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Balance */
+      .big-hero {
+        background: var(--hero);
+        color: var(--hero-foreground);
+        border-radius: calc(var(--radius) * 1.4);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .dir-b .big-hero {
+        border-color: transparent;
+      }
+      .big-value {
+        font-size: 48px;
+        font-weight: 600;
+        line-height: 1.05;
+        margin: 4px 0;
+      }
+      .month-bars {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        height: 70px;
+        margin-top: 16px;
+      }
+      .month-bars > div {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        height: 100%;
+        justify-content: flex-end;
+        font-size: 11.5px;
+        color: var(--hero-muted);
+      }
+      .month-bars .b {
+        width: 100%;
+        border-radius: 6px;
+        background: var(--progress);
+      }
+      .month-bars .b.cur {
+        outline: 2px solid var(--hero-foreground);
+        outline-offset: 2px;
+      }
+      .weeks {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 0;
+      }
+      .weeks li {
+        display: grid;
+        grid-template-columns: 1fr 96px 62px;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        border-top: 1px solid var(--border);
+      }
+      .diverge {
+        position: relative;
+        height: 8px;
+      }
+      .diverge::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: -4px;
+        bottom: -4px;
+        width: 1px;
+        background: var(--border);
+      }
+      .diverge span {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 4px;
+      }
+      .right {
+        text-align: right;
+      }
+
+      /* Settings */
+      .group-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted-foreground);
+        padding: 8px 6px 0;
+      }
+      .list {
+        padding: 0;
+        overflow: hidden;
+      }
+      .list-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 52px;
+        padding: 8px 16px;
+        border-top: 1px solid var(--border);
+      }
+      .list-row:first-child {
+        border-top: 0;
+      }
+      .list-row.col {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .input {
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) * 0.7);
+        background: var(--background);
+        color: inherit;
+        font: inherit;
+        padding: 0 12px;
+      }
+      .input.sm {
+        width: 84px;
+        text-align: right;
+      }
+      .daypick {
+        display: flex;
+        gap: 6px;
+      }
+      .daypick button {
+        flex: 1;
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .daypick button[aria-pressed='true'] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .seg {
+        display: flex;
+        background: var(--secondary);
+        border-radius: calc(var(--radius) * 0.8);
+        padding: 3px;
+        width: 100%;
+      }
+      .seg button {
+        flex: 1;
+        height: 38px;
+        border: 0;
+        border-radius: calc(var(--radius) * 0.65);
+        background: none;
+        color: var(--muted-foreground);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--card);
+        color: var(--foreground);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+      }
+      .switch {
+        width: 51px;
+        height: 31px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--secondary);
+        position: relative;
+        cursor: pointer;
+        flex: none;
+      }
+      .switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 27px;
+        height: 27px;
+        border-radius: 999px;
+        background: var(--card);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+        transition: transform 0.15s;
+      }
+      .switch[aria-checked='true'] {
+        background: var(--success);
+      }
+      .switch[aria-checked='true']::after {
+        transform: translateX(20px);
+      }
+      .map {
+        height: 120px;
+        border-radius: calc(var(--radius) * 0.7);
+        background-color: var(--muted);
+        background-image:
+          linear-gradient(var(--border) 1px, transparent 1px),
+          linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 22px 22px;
+        position: relative;
+        overflow: hidden;
+      }
+      .map .zone {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 90px;
+        height: 90px;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--day-onsite) 18%, transparent);
+        border: 2px solid var(--day-onsite);
+      }
+      .map .pin {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        background: var(--day-onsite);
+        border: 3px solid var(--card);
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: 500;
+      }
+      details ol {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        font-size: 13.5px;
+        color: var(--muted-foreground);
+      }
+
+      /* Sheets */
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgb(0 0 0 / 0.4);
+        z-index: 10;
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 11;
+        background: var(--card);
+        color: var(--card-foreground);
+        border-radius: calc(var(--radius) * 1.6) calc(var(--radius) * 1.6) 0 0;
+        padding: 8px 16px 34px;
+        max-height: 85%;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        animation: up 0.2s ease-out;
+      }
+      @keyframes up {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+      }
+      .grabber {
+        width: 36px;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--border);
+        margin: 0 auto;
+      }
+      .sheet h2 {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-weight: var(--heading-weight);
+        font-size: 20px;
+      }
+      .sheet h2::first-letter {
+        text-transform: uppercase;
+      }
+      .type-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .type-grid button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-size: 13.5px;
+        cursor: pointer;
+      }
+      .type-grid button[aria-pressed='true'] {
+        border-color: var(--foreground);
+        background: var(--secondary);
+        font-weight: 600;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .sheet-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .sheet-actions .btn {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>TimeToWork · Maquette cliquable de la refonte</h1>
+      <p>
+        Données fictives, jeudi 26 novembre 2026, objectif 35 h sur 5 jours (7:00 par jour). Les
+        soldes semaine et mois couvrent les jours terminés (jusqu'à hier).
+      </p>
+      <div class="controls" id="controls"></div>
+    </header>
+    <main class="stage" id="stage"></main>
+
+    <script>
+      // ---------- Icons (lucide paths) ----------
+      const icon = (paths) =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`
+      const I = {
+        timer: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/>'),
+        calendar: icon(
+          '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        ),
+        chart: icon('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>'),
+        settings: icon(
+          '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+        ),
+        play: icon('<path d="M6 4l14 8-14 8z" fill="currentColor"/>'),
+        stop: icon('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>'),
+        plus: icon('<path d="M12 5v14M5 12h14"/>'),
+        pencil: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
+        left: icon('<path d="m15 18-6-6 6-6"/>'),
+        right: icon('<path d="m9 18 6-6-6-6"/>'),
+        pin: icon(
+          '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+        ),
+        home: icon('<path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-7h6v7"/>'),
+        locate: icon(
+          '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',
+        ),
+      }
+
+      // ---------- Domain constants ----------
+      const DAY_GOAL = 420 // minutes
+      const HALF = DAY_GOAL / 2
+      const TYPES = {
+        onsite: 'Sur place',
+        remote: 'Télétravail',
+        leave: 'Congés',
+        rtt: 'RTT',
+        sick: 'Maladie',
+        other: 'Autre',
+        holiday: 'Férié',
+      }
+      const ABSENCES = ['leave', 'rtt', 'sick', 'other', 'holiday']
+      const TODAY = { y: 2026, m: 10, d: 26 } // Thursday 26 November 2026
+      const TODAY_KEY = key(TODAY.y, TODAY.m, TODAY.d)
+      const HOLIDAYS = { '2026-11-01': 1, '2026-11-11': 1, '2026-12-25': 1, '2027-01-01': 1 }
+
+      // Daily balance (minutes) of finished days in November.
+      const NOV_DELTAS = {
+        2: 15,
+        3: -10,
+        4: 30,
+        5: 5,
+        6: -20,
+        9: 25,
+        10: 10,
+        11: 0,
+        12: 15,
+        13: 0,
+        16: 5,
+        17: -25,
+        18: 20,
+        19: 10,
+        20: 5,
+        23: 20,
+        24: -15,
+        25: 40,
+      }
+      const MONTHS = {
+        '2026-8': {
+          total: 380,
+          weeks: [
+            ['S36', '1–4 sept.', 80],
+            ['S37', '7–11 sept.', 120],
+            ['S38', '14–18 sept.', 45],
+            ['S39', '21–25 sept.', 90],
+            ['S40', '28–30 sept.', 45],
+          ],
+        },
+        '2026-9': {
+          total: 245,
+          weeks: [
+            ['S40', '1–2 oct.', 30],
+            ['S41', '5–9 oct.', 70],
+            ['S42', '12–16 oct.', -20],
+            ['S43', '19–23 oct.', 105],
+            ['S44', '26–30 oct.', 60],
+          ],
+        },
+        '2026-10': {
+          total: 130,
+          weeks: [
+            ['S45', '2–6 nov.', 20],
+            ['S46', '9–13 nov.', 50],
+            ['S47', '16–20 nov.', 15],
+            ['S48', '23–25 nov.', 45, 'en cours'],
+          ],
+        },
+        '2026-11': { total: null, weeks: [] },
+      }
+      const COUNTER_START = '1er septembre 2026'
+
+      const SCENARIOS = {
+        notStarted: {
+          label: 'Pas commencé',
+          now: 8 * 3600 + 42 * 60,
+          periods: [],
+          running: null,
+          types: ['onsite', 'onsite'],
+        },
+        running: {
+          label: 'En cours',
+          now: 15 * 3600 + 20 * 60,
+          periods: [{ s: 535, e: 730 }],
+          running: 785,
+          types: ['onsite', 'onsite'],
+        },
+        done: {
+          label: 'Objectif dépassé',
+          now: 17 * 3600 + 5 * 60,
+          periods: [
+            { s: 510, e: 735 },
+            { s: 780, e: 1005 },
+          ],
+          running: null,
+          types: ['onsite', 'onsite'],
+        },
+        remote: {
+          label: 'Télétravail',
+          now: 11 * 3600,
+          periods: [],
+          running: 550,
+          types: ['remote', 'remote'],
+        },
+        absence: {
+          label: 'Matin en RTT',
+          now: 15 * 3600,
+          periods: [],
+          running: 810,
+          types: ['rtt', 'onsite'],
+        },
+      }
+
+      // ---------- State ----------
+      const state = {
+        layout: 'both',
+        theme: 'light',
+        themeChoice: 'light',
+        scenario: 'running',
+        tab: 'today',
+        periods: [],
+        running: null,
+        baseSec: 0,
+        baseAt: Date.now(),
+        cal: { y: 2026, m: 10 },
+        bal: { y: 2026, m: 10 },
+        sheet: null,
+        overrides: {
+          '2026-11-13': ['rtt', 'rtt'],
+          '2026-11-18': ['onsite', 'sick'],
+          '2026-10-20': ['leave', 'leave'],
+          '2026-10-21': ['leave', 'leave'],
+          '2026-12-21': ['leave', 'leave'],
+          '2026-12-22': ['leave', 'leave'],
+          '2026-12-23': ['leave', 'leave'],
+          '2026-12-24': ['leave', 'leave'],
+          '2026-12-31': ['leave', 'leave'],
+        },
+        settings: {
+          weekly: 35,
+          days: [true, true, true, true, true, false, false],
+          address: '20 avenue de Ségur, 75007 Paris',
+          radius: 150,
+          autoStart: true,
+          checkOnOpen: false,
+          zone: 'France métropolitaine',
+        },
+      }
+
+      function loadScenario(id) {
+        const s = SCENARIOS[id]
+        state.scenario = id
+        state.periods = s.periods.map((p) => ({ ...p }))
+        state.running = s.running
+        state.baseSec = s.now
+        state.baseAt = Date.now()
+        state.overrides[TODAY_KEY] = [...s.types]
+      }
+
+      // ---------- Helpers ----------
+      function key(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      }
+      const pad = (n) => String(n).padStart(2, '0')
+      const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+      const nowSec = () => state.baseSec + Math.floor((Date.now() - state.baseAt) / 1000)
+      const hhmm = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(Math.floor(min % 60))}`
+      const fmtHM = (sec) => {
+        const m = Math.floor(Math.abs(sec) / 60)
+        return `${Math.floor(m / 60)}:${pad(m % 60)}`
+      }
+      const fmtClock = (sec) =>
+        `${Math.floor(sec / 3600)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`
+      const signed = (min) => (min === 0 ? '0:00' : `${min > 0 ? '+' : '−'}${fmtHM(min * 60)}`)
+      const tone = (min) => (min > 0 ? 'pos' : min < 0 ? 'neg' : '')
+      const dayColor = (t) => `var(--day-${t})`
+      const longDate = (y, m, d) =>
+        new Date(y, m, d).toLocaleDateString('fr-FR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })
+      const monthName = (y, m) =>
+        new Date(y, m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+      const cmpToday = (y, m, d) =>
+        Math.sign(new Date(y, m, d) - new Date(TODAY.y, TODAY.m, TODAY.d))
+
+      function typesOf(y, m, d) {
+        const k = key(y, m, d)
+        if (HOLIDAYS[k]) return ['holiday', 'holiday']
+        if (state.overrides[k]) return state.overrides[k]
+        const wd = new Date(y, m, d).getDay()
+        if (wd === 0 || wd === 6) return null
+        if (cmpToday(y, m, d) > 0 && !(y === 2026 && m === 10 && d === 27)) return null
+        return wd === 2 || wd === 5 ? ['remote', 'remote'] : ['onsite', 'onsite']
+      }
+
+      function today() {
+        const now = nowSec()
+        const types = state.overrides[TODAY_KEY]
+        const credit = types.filter((t) => ABSENCES.includes(t)).length * HALF
+        const workGoal = DAY_GOAL - credit
+        const closed = state.periods.reduce((sum, p) => sum + (p.e - p.s) * 60, 0)
+        const current = state.running !== null ? Math.max(0, now - state.running * 60) : 0
+        const worked = closed + current
+        return { now, types, credit, workGoal, worked, current, remaining: workGoal * 60 - worked }
+      }
+
+      // ---------- Today ----------
+      const R = 96
+      const C = 2 * Math.PI * R
+
+      function ringArcs(t) {
+        const total = DAY_GOAL * 60
+        const creditLen = (t.credit * 60 * C) / total
+        const workLen = Math.min((t.worked * C) / total, C - creditLen)
+        return { creditLen, workLen }
+      }
+
+      function heroCenter(t) {
+        if (t.workGoal === 0)
+          return `<span class="ring-label">Journée d'absence</span><span class="ring-value num">—</span><span class="ring-sub">Objectif crédité</span>`
+        if (t.remaining > 0) {
+          const sub =
+            state.running !== null
+              ? `Fin estimée <b class="num">${hhmm(t.now / 60 + t.remaining / 60)}</b>`
+              : t.worked === 0
+                ? 'Pas encore démarré'
+                : 'En pause'
+          return `<span class="ring-label">Restant</span><span class="ring-value num">${fmtHM(Math.ceil(t.remaining / 60) * 60)}</span><span class="ring-sub">${sub}</span>`
+        }
+        return `<span class="ring-label">Objectif atteint</span><span class="ring-value num pos">+${fmtHM(-t.remaining)}</span><span class="ring-sub">au-delà de l'objectif</span>`
+      }
+
+      function weekBars() {
+        const days = [20, -15, 40, 'today', null]
+        const w = 140
+        const col = w / 5
+        const mid = 18
+        const scale = 16 / 45
+        return `<svg viewBox="0 0 ${w} 36" preserveAspectRatio="none">
+          <line x1="0" x2="${w}" y1="${mid}" y2="${mid}" stroke="var(--border)" stroke-width="1"/>
+          ${days
+            .map((v, i) => {
+              const x = i * col + col * 0.25
+              const bw = col * 0.5
+              if (v === 'today')
+                return `<rect x="${x}" y="${mid - 8}" width="${bw}" height="16" rx="3" fill="none" stroke="var(--muted-foreground)" stroke-dasharray="2 2"/>`
+              if (v === null)
+                return `<circle cx="${x + bw / 2}" cy="${mid}" r="1.5" fill="var(--muted-foreground)"/>`
+              const h = Math.max(2, Math.abs(v) * scale)
+              return `<rect x="${x}" y="${v > 0 ? mid - h : mid}" width="${bw}" height="${h}" rx="2" fill="var(--${v >= 0 ? 'success' : 'destructive'})"/>`
+            })
+            .join('')}
+        </svg>`
+      }
+
+      function monthSpark() {
+        let acc = 0
+        const pts = Object.values(NOV_DELTAS).map((v) => (acc += v))
+        const w = 140
+        const h = 36
+        const max = Math.max(...pts, 10)
+        const min = Math.min(...pts, 0)
+        const y = (v) => h - 3 - ((v - min) / (max - min)) * (h - 6)
+        const x = (i) => (i / (pts.length - 1)) * w
+        const line = pts
+          .map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`)
+          .join('')
+        return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+          <line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <path d="${line}L${w},${h}L0,${h}Z" fill="color-mix(in oklab, var(--success) 14%, transparent)"/>
+          <path d="${line}" fill="none" stroke="var(--success)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>`
+      }
+
+      function todayScreen() {
+        const t = today()
+        const { creditLen, workLen } = ringArcs(t)
+        const [am, pm] = t.types
+        const chip = (label, type) =>
+          `<span class="chip"><span class="dot" style="background:${dayColor(type)}"></span>${label} · ${TYPES[type]}</span>`
+        const running = state.running !== null
+        let hint = ''
+        if (!running && t.worked === 0 && am === 'onsite')
+          hint = `<span class="hint">${I.pin} Démarrage auto à l'arrivée au bureau</span>`
+        if (am === 'remote' || pm === 'remote')
+          hint = `<span class="hint">${I.home} Télétravail : démarrage manuel</span>`
+
+        const periods = state.periods
+          .map((p, i) => ({ ...p, i }))
+          .concat(running ? [{ s: state.running, e: null }] : [])
+        const list = periods.length
+          ? periods
+              .map(
+                (p) => `<li>
+                <span class="range"><span class="bar-dot"></span><span class="num">${hhmm(p.s)} → ${p.e === null ? '<span class="muted">en cours</span>' : hhmm(p.e)}</span></span>
+                <span class="num ${p.e === null ? '' : 'muted'}" ${p.e === null ? 'data-live="current-short"' : ''}>${p.e === null ? fmtHM(t.current) : fmtHM((p.e - p.s) * 60)}</span>
+                ${p.e === null ? '<span class="pulse" style="margin:0 18px"></span>' : `<button class="btn btn-icon" data-action="edit-period" data-index="${p.i}" aria-label="Modifier">${I.pencil}</button>`}
+              </li>`,
+              )
+              .join('')
+          : '<li class="empty">Aucune période aujourd\'hui.</li>'
+
+        return `
+          <div class="title-row">
+            <div><div class="eyebrow">Aujourd'hui</div><h1 class="title">${cap(longDate(TODAY.y, TODAY.m, TODAY.d))}</h1></div>
+          </div>
+          <div class="chips">${am === pm ? chip('Journée', am) : chip('Matin', am) + chip('Après-midi', pm)}</div>
+
+          <section class="hero">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 216 216">
+                <circle cx="108" cy="108" r="${R}" fill="none" stroke="var(--hero-track)" stroke-width="14"/>
+                <circle cx="108" cy="108" r="${R}" fill="none" stroke="var(--day-${am === 'onsite' || am === 'remote' ? pm : am})" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="${creditLen} ${C}" opacity="${t.credit ? 0.9 : 0}"/>
+                <circle data-live="ring" cx="108" cy="108" r="${R}" fill="none" stroke="var(--${t.remaining <= 0 ? 'success' : 'progress'})" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="${workLen} ${C}" stroke-dashoffset="${-creditLen}" opacity="${workLen > 0.5 ? 1 : 0}"/>
+              </svg>
+              <div class="ring-center" data-live="center">${heroCenter(t)}</div>
+            </div>
+            <div class="stats">
+              <div><div class="stat-label">Travaillé</div><div class="stat-value num" data-live="worked">${fmtHM(t.worked)}</div></div>
+              <div><div class="stat-label">Objectif</div><div class="stat-value num">${fmtHM(t.workGoal * 60)}</div>${t.credit ? `<div class="small" style="color:var(--hero-muted)">+ ${TYPES[t.types.find((x) => ABSENCES.includes(x))]} ${fmtHM(t.credit * 60)}</div>` : ''}</div>
+              <div><div class="stat-label">En cours</div><div class="stat-value num" data-live="clock">${running ? fmtClock(t.current) : '—'}</div></div>
+            </div>
+            <button class="btn btn-big btn-block ${running ? 'btn-danger-soft' : 'btn-primary'}" data-action="toggle">
+              ${running ? I.stop + ' Arrêter' : I.play + ' Démarrer'}
+            </button>
+            ${hint}
+          </section>
+
+          <div class="kpis">
+            <section class="card kpi" data-action="tab" data-tab="balance">
+              <span class="eyebrow">Semaine</span>
+              <span class="kpi-value num pos">+0:45</span>
+              <span class="small muted">lun. → mer. · 3 jours</span>
+              ${weekBars()}
+            </section>
+            <section class="card kpi" data-action="tab" data-tab="balance">
+              <span class="eyebrow">Novembre</span>
+              <span class="kpi-value num pos">+2:10</span>
+              <span class="small muted">18 jours terminés</span>
+              ${monthSpark()}
+            </section>
+          </div>
+          <section class="card row-link" style="padding:12px 16px" data-action="tab" data-tab="balance">
+            <span>Compteur d'heures sup</span>
+            <span style="display:flex;align-items:center;gap:4px"><b class="num pos">+12:35</b>${I.right}</span>
+          </section>
+
+          <section class="card" style="padding-bottom:12px">
+            <div class="card-head">
+              <h2 class="card-title">Périodes</h2>
+              <button class="btn btn-ghost" data-action="add-period" style="color:var(--primary)">${I.plus} Ajouter</button>
+            </div>
+            <ul class="periods">${list}</ul>
+          </section>
+          <p class="footnote">Soldes semaine et mois : jours terminés, jusqu'à hier.</p>`
+      }
+
+      // ---------- Calendar ----------
+      function calendarScreen() {
+        const { y, m } = state.cal
+        const first = (new Date(y, m, 1).getDay() + 6) % 7
+        const days = new Date(y, m + 1, 0).getDate()
+        const cells = []
+        for (let i = 0; i < first; i++) cells.push('<span class="cal-cell out"></span>')
+        for (let d = 1; d <= days; d++) {
+          const wd = new Date(y, m, d).getDay()
+          const types = typesOf(y, m, d)
+          const isToday = key(y, m, d) === TODAY_KEY
+          const halves = types
+            ? types.map((t) => `<span style="background:${dayColor(t)}"></span>`).join('')
+            : wd === 0 || wd === 6
+              ? ''
+              : '<span class="none"></span><span class="none"></span>'
+          cells.push(
+            `<button class="cal-cell ${wd === 0 || wd === 6 ? 'weekend' : ''} ${isToday ? 'today' : ''}" data-action="open-day" data-key="${key(y, m, d)}">
+              <span class="cal-num num">${d}</span><span class="halves">${halves}</span>
+            </button>`,
+          )
+        }
+        const legend = Object.entries(TYPES)
+          .map(
+            ([t, l]) =>
+              `<span><span class="dot" style="background:${dayColor(t)}"></span>${l}</span>`,
+          )
+          .join('')
+        return `
+          <div class="title-row"><div><div class="eyebrow">Demi-journées</div><h1 class="title">Calendrier</h1></div>
+            <button class="btn btn-outline" data-action="cal-today" style="height:36px">Aujourd'hui</button></div>
+          <section class="card">
+            <div class="month-nav" style="margin-bottom:8px">
+              <button class="btn btn-icon" data-action="cal-prev" aria-label="Mois précédent">${I.left}</button>
+              <h2 class="card-title">${monthName(y, m)}</h2>
+              <button class="btn btn-icon" data-action="cal-next" aria-label="Mois suivant">${I.right}</button>
+            </div>
+            <div class="cal">
+              ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => `<span class="cal-head">${d}</span>`).join('')}
+              ${cells.join('')}
+            </div>
+          </section>
+          <section class="card"><div class="legend">${legend}</div>
+            <p class="small muted" style="margin:10px 0 0">Gauche : matin · droite : après-midi. Pointillés : non saisi. Touchez un jour pour le modifier.</p></section>`
+      }
+
+      function dayWorked(y, m, d) {
+        const types = typesOf(y, m, d)
+        if (!types) return 0
+        const work = types.filter((t) => !ABSENCES.includes(t)).length * HALF
+        if (!work) return 0
+        const delta = m === 10 && NOV_DELTAS[d] !== undefined ? NOV_DELTAS[d] : ((d * 37) % 50) - 20
+        return work + delta
+      }
+
+      function daySheet(k) {
+        const [y, mm, d] = k.split('-').map(Number)
+        const m = mm - 1
+        const isToday = k === TODAY_KEY
+        const types = typesOf(y, m, d) || [null, null]
+        const holiday = HOLIDAYS[k]
+        const future = cmpToday(y, m, d) > 0
+        const picker = (half, cur) =>
+          `<div class="field">${half === 0 ? 'Matin' : 'Après-midi'}<div class="type-grid">${Object.entries(
+            TYPES,
+          )
+            .filter(([t]) => t !== 'holiday')
+            .map(
+              ([t, l]) =>
+                `<button aria-pressed="${cur === t}" data-action="set-half" data-key="${k}" data-half="${half}" data-type="${t}"><span class="dot" style="background:${dayColor(t)}"></span>${l}</button>`,
+            )
+            .join('')}</div></div>`
+        let periods = ''
+        if (isToday) {
+          const t = today()
+          periods = `<p class="muted small" style="margin:0">Travaillé aujourd'hui : <b class="num">${fmtHM(t.worked)}</b>. Le détail est sur l'onglet Aujourd'hui.</p>`
+        } else if (!future && !holiday) {
+          const worked = dayWorked(y, m, d)
+          const credit = types.filter((t) => ABSENCES.includes(t)).length * HALF
+          const bal = types[0] ? worked + credit - DAY_GOAL : 0
+          const ps = worked
+            ? worked > HALF
+              ? [
+                  [525, 735],
+                  [795, 795 + worked - 210],
+                ]
+              : [
+                  [
+                    types[0] && ABSENCES.includes(types[0]) ? 810 : 525,
+                    (types[0] && ABSENCES.includes(types[0]) ? 810 : 525) + worked,
+                  ],
+                ]
+            : []
+          periods = `<div class="card" style="padding:4px 14px;box-shadow:none">
+              <ul class="periods">${ps.length ? ps.map(([s, e]) => `<li><span class="range"><span class="bar-dot"></span><span class="num">${hhmm(s)} → ${hhmm(e)}</span></span><span class="num muted">${fmtHM((e - s) * 60)}</span><button class="btn btn-icon" aria-label="Modifier">${I.pencil}</button></li>`).join('') : '<li class="empty">Aucune période.</li>'}</ul>
+            </div>
+            <div style="display:flex;justify-content:space-between"><span class="muted">Solde du jour</span><b class="num ${tone(bal)}">${signed(bal)}</b></div>
+            <button class="btn btn-outline">${I.plus} Ajouter une période</button>`
+        }
+        return `<h2>${longDate(y, m, d)}</h2>
+          ${holiday ? `<span class="chip" style="align-self:flex-start"><span class="dot" style="background:${dayColor('holiday')}"></span>Jour férié · objectif crédité</span>` : picker(0, types[0]) + picker(1, types[1])}
+          ${periods}`
+      }
+
+      // ---------- Balance ----------
+      function balanceScreen() {
+        const { y, m } = state.bal
+        const data = MONTHS[`${y}-${m}`] || { total: null, weeks: [] }
+        const max = Math.max(60, ...data.weeks.map((w) => Math.abs(w[2])))
+        const months = [
+          ['sept.', 380, 8],
+          ['oct.', 245, 9],
+          ['nov.', 130, 10],
+        ]
+        const mmax = Math.max(...months.map((x) => x[1]))
+        const weeks = data.weeks
+          .map(([n, range, v, note]) => {
+            const pct = (Math.abs(v) / max) * 50
+            return `<li>
+              <span><b>${n}</b> <span class="muted small">${range}${note ? ` · ${note}` : ''}</span></span>
+              <span class="diverge"><span style="${v >= 0 ? `left:50%` : `right:50%`};width:${pct}%;background:var(--${v >= 0 ? 'success' : 'destructive'})"></span></span>
+              <b class="num right ${tone(v)}">${signed(v)}</b>
+            </li>`
+          })
+          .join('')
+        return `
+          <div class="title-row"><div><div class="eyebrow">Jours terminés, jusqu'à hier</div><h1 class="title">Solde</h1></div></div>
+          <section class="big-hero">
+            <div class="ring-label">Compteur d'heures sup</div>
+            <div class="big-value num" style="color:var(--progress)">+12:35</div>
+            <div class="ring-sub">depuis le ${COUNTER_START}</div>
+            <div class="month-bars">
+              ${months.map(([l, v, mi]) => `<div><span class="num">${signed(v)}</span><span class="b ${mi === m ? 'cur' : ''}" style="height:${(v / mmax) * 40}px"></span><span>${l}</span></div>`).join('')}
+            </div>
+          </section>
+          <section class="card">
+            <div class="month-nav">
+              <button class="btn btn-icon" data-action="bal-prev" aria-label="Mois précédent">${I.left}</button>
+              <h2 class="card-title">${monthName(y, m)}</h2>
+              <button class="btn btn-icon" data-action="bal-next" aria-label="Mois suivant">${I.right}</button>
+            </div>
+            <div style="text-align:center;padding:8px 0 4px">
+              <div class="eyebrow">Solde du mois</div>
+              <div class="kpi-value num ${tone(data.total ?? 0)}" style="font-size:34px">${data.total === null ? '—' : signed(data.total)}</div>
+            </div>
+            ${data.weeks.length ? `<ul class="weeks">${weeks}</ul>` : '<p class="empty" style="text-align:center">Aucun jour terminé ce mois-ci.</p>'}
+          </section>
+          <section class="card list">
+            <div class="list-row"><span class="muted">Objectif jour</span><b class="num">7:00</b></div>
+            <div class="list-row"><span class="muted">Objectif demi-journée</span><b class="num">3:30</b></div>
+          </section>
+          <p class="footnote">Une semaine à cheval sur deux mois est répartie entre les deux. Absences et fériés créditent l'objectif.</p>`
+      }
+
+      // ---------- Settings ----------
+      function settingsScreen() {
+        const s = state.settings
+        const n = s.days.filter(Boolean).length || 1
+        const dayGoal = (s.weekly * 60) / n
+        return `
+          <div class="title-row"><div><h1 class="title">Réglages</h1></div></div>
+
+          <div class="group-title">Temps de travail</div>
+          <section class="card list">
+            <div class="list-row"><span>Objectif hebdomadaire</span>
+              <span style="display:flex;align-items:center;gap:8px"><input class="input sm num" type="number" min="1" max="60" value="${s.weekly}" data-input="weekly"/> h</span></div>
+            <div class="list-row col"><span>Jours travaillés</span>
+              <div class="daypick">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<button aria-pressed="${s.days[i]}" data-action="toggle-day" data-index="${i}">${d}</button>`).join('')}</div></div>
+            <div class="list-row"><span class="muted">Objectif jour · demi-journée</span><b class="num">${fmtHM(dayGoal * 60)} · ${fmtHM(dayGoal * 30)}</b></div>
+          </section>
+
+          <div class="group-title">Lieu de travail</div>
+          <section class="card list">
+            <div class="list-row col">
+              <div class="map"><span class="zone"></span><span class="pin"></span></div>
+              <input class="input" value="${s.address}" aria-label="Adresse"/>
+              <div style="display:flex;gap:8px"><button class="btn btn-outline" style="flex:1">${I.locate} Ma position</button><button class="btn btn-primary" style="flex:1">Enregistrer</button></div>
+            </div>
+            <div class="list-row"><span>Rayon</span><span style="display:flex;align-items:center;gap:8px"><input class="input sm num" type="number" value="${s.radius}" data-input="radius"/> m</span></div>
+          </section>
+
+          <div class="group-title">Démarrage automatique</div>
+          <section class="card list">
+            <div class="list-row"><span>Démarrer à l'arrivée</span><button class="switch" role="switch" aria-checked="${s.autoStart}" data-action="switch" data-name="autoStart" aria-label="Démarrer à l'arrivée"></button></div>
+            <div class="list-row"><span>Vérifier la position à l'ouverture<br/><span class="small muted">Pour iOS, qui n'ouvre pas l'app via une URL</span></span><button class="switch" role="switch" aria-checked="${s.checkOnOpen}" data-action="switch" data-name="checkOnOpen" aria-label="Vérifier à l'ouverture"></button></div>
+            <div class="list-row col">
+              <details><summary>iPhone · app Raccourcis</summary><ol><li>Automatisation → Nouvelle → « Arriver ».</li><li>Choisis le lieu de travail, « Exécuter immédiatement ».</li><li>Action « Afficher une notification » : « Ouvre TimeToWork ».</li></ol></details>
+            </div>
+            <div class="list-row col">
+              <details><summary>Android · MacroDroid ou Tasker</summary><ol><li>Déclencheur « Zone géographique » → entrée dans la zone.</li><li>Action « Ouvrir une URL » : <code>/?action=start</code></li></ol></details>
+            </div>
+          </section>
+
+          <div class="group-title">Jours fériés</div>
+          <section class="card list"><div class="list-row col">
+            <div class="seg">${['France métropolitaine', 'Alsace-Moselle'].map((z) => `<button aria-pressed="${s.zone === z}" data-action="zone" data-zone="${z}">${z}</button>`).join('')}</div>
+          </div></section>
+
+          <div class="group-title">Apparence</div>
+          <section class="card list"><div class="list-row col">
+            <div class="seg">${[
+              ['light', 'Clair'],
+              ['dark', 'Sombre'],
+              ['system', 'Système'],
+            ]
+              .map(
+                ([v, l]) =>
+                  `<button aria-pressed="${state.themeChoice === v}" data-action="theme" data-theme="${v}">${l}</button>`,
+              )
+              .join('')}</div>
+          </div></section>
+          <p class="footnote">TimeToWork · données stockées sur cet appareil</p>`
+      }
+
+      // ---------- Period sheet ----------
+      function periodSheet(index) {
+        const p = index === undefined ? null : state.periods[index]
+        const start = p ? hhmm(p.s) : hhmm(nowSec() / 60 - 60)
+        const end = p ? hhmm(p.e) : hhmm(nowSec() / 60)
+        return `<h2>${p ? 'Modifier la période' : 'Ajouter une période'}</h2>
+          <p class="muted small" style="margin:-8px 0 0">${cap(longDate(TODAY.y, TODAY.m, TODAY.d))}</p>
+          <div class="two">
+            <label class="field">Début<input class="input num" type="time" value="${start}" data-field="start"/></label>
+            <label class="field">Fin<input class="input num" type="time" value="${end}" data-field="end"/></label>
+          </div>
+          <div class="sheet-actions">
+            ${p ? `<button class="btn btn-danger-soft" data-action="delete-period" data-index="${index}">Supprimer</button>` : '<button class="btn" data-action="close">Annuler</button>'}
+            <button class="btn btn-primary" data-action="save-period" ${p ? `data-index="${index}"` : ''}>Enregistrer</button>
+          </div>`
+      }
+
+      // ---------- Shell ----------
+      const TABS = [
+        ['today', "Aujourd'hui", I.timer, todayScreen],
+        ['calendar', 'Calendrier', I.calendar, calendarScreen],
+        ['balance', 'Solde', I.chart, balanceScreen],
+        ['settings', 'Réglages', I.settings, settingsScreen],
+      ]
+
+      function app(dir) {
+        const screen = TABS.find((t) => t[0] === state.tab)[3]
+        const sheet = state.sheet
+          ? `<div class="backdrop" data-action="close"></div><div class="sheet"><div class="grabber"></div>${
+              state.sheet.type === 'day'
+                ? daySheet(state.sheet.key)
+                : periodSheet(state.sheet.index)
+            }</div>`
+          : ''
+        return `<div class="screen dir-${dir} ${state.theme === 'dark' ? 'dark' : ''}">
+          <div class="statusbar"><span class="num" data-live="status">${hhmm(nowSec() / 60)}</span><span>●●● 5G ▮</span></div>
+          <div class="content">${screen()}</div>
+          <nav class="nav">${TABS.map(([id, label, ic]) => `<button data-action="tab" data-tab="${id}" ${state.tab === id ? 'aria-current="page"' : ''}>${ic}${label}</button>`).join('')}</nav>
+          ${sheet}
+        </div>`
+      }
+
+      function controls() {
+        const seg = (name, value, options) =>
+          `<span class="seg-ctl">${options.map(([v, l]) => `<button aria-pressed="${value === v}" data-ctl="${name}" data-value="${v}">${l}</button>`).join('')}</span>`
+        return `
+          <span class="control">Direction ${seg('layout', state.layout, [
+            ['both', 'A + B'],
+            ['a', 'A · Sobre pro évolué'],
+            ['b', 'B · Encre & citron'],
+          ])}</span>
+          <span class="control">Thème ${seg('theme', state.theme, [
+            ['light', 'Clair'],
+            ['dark', 'Sombre'],
+          ])}</span>
+          <span class="control">Scénario du jour ${seg(
+            'scenario',
+            state.scenario,
+            Object.entries(SCENARIOS).map(([k, s]) => [k, s.label]),
+          )}</span>`
+      }
+
+      const scrolls = new Map()
+      function render() {
+        document.querySelectorAll('.phone').forEach((p) => {
+          const c = p.querySelector('.content')
+          if (c) scrolls.set(p.dataset.dir + state.tab, c.scrollTop)
+        })
+        document.getElementById('controls').innerHTML = controls()
+        const dirs = state.layout === 'both' ? ['a', 'b'] : [state.layout]
+        const names = { a: 'A · Sobre pro évolué', b: 'B · Encre & citron' }
+        document.getElementById('stage').innerHTML = dirs
+          .map(
+            (d) =>
+              `<div class="phone-col"><span class="phone-label">${names[d]}</span><div class="phone" data-dir="${d}">${app(d)}</div></div>`,
+          )
+          .join('')
+        document.querySelectorAll('.phone').forEach((p) => {
+          const c = p.querySelector('.content')
+          c.scrollTop = scrolls.get(p.dataset.dir + state.tab) || 0
+        })
+      }
+
+      function tick() {
+        const t = today()
+        const { workLen } = ringArcs(t)
+        document.querySelectorAll('[data-live]').forEach((el) => {
+          switch (el.dataset.live) {
+            case 'status':
+              el.textContent = hhmm(t.now / 60)
+              break
+            case 'worked':
+              el.textContent = fmtHM(t.worked)
+              break
+            case 'clock':
+              el.textContent = state.running !== null ? fmtClock(t.current) : '—'
+              break
+            case 'current-short':
+              el.textContent = fmtHM(t.current)
+              break
+            case 'center':
+              el.innerHTML = heroCenter(t)
+              break
+            case 'ring':
+              el.setAttribute('stroke-dasharray', `${workLen} ${C}`)
+              el.setAttribute('stroke', `var(--${t.remaining <= 0 ? 'success' : 'progress'})`)
+              el.setAttribute('opacity', workLen > 0.5 ? 1 : 0)
+              break
+          }
+        })
+      }
+
+      const toMin = (v) => {
+        const [h, m] = v.split(':').map(Number)
+        return h * 60 + m
+      }
+
+      function shiftMonth(obj, delta) {
+        const d = new Date(obj.y, obj.m + delta, 1)
+        obj.y = d.getFullYear()
+        obj.m = d.getMonth()
+      }
+
+      document.addEventListener('click', (e) => {
+        const ctl = e.target.closest('[data-ctl]')
+        if (ctl) {
+          const { ctl: name, value } = ctl.dataset
+          if (name === 'scenario') loadScenario(value)
+          else if (name === 'theme') {
+            state.theme = value
+            state.themeChoice = value
+          } else state[name] = value
+          return render()
+        }
+        const el = e.target.closest('[data-action]')
+        if (!el) return
+        const phone = el.closest('.phone')
+        const a = el.dataset.action
+        switch (a) {
+          case 'tab':
+            state.tab = el.dataset.tab
+            state.sheet = null
+            break
+          case 'toggle':
+            if (state.running !== null) {
+              const end = Math.floor(nowSec() / 60)
+              if (end > state.running) state.periods.push({ s: state.running, e: end })
+              state.running = null
+            } else state.running = Math.floor(nowSec() / 60)
+            break
+          case 'add-period':
+            state.sheet = { type: 'period' }
+            break
+          case 'edit-period':
+            state.sheet = { type: 'period', index: Number(el.dataset.index) }
+            break
+          case 'save-period': {
+            const s = toMin(phone.querySelector('[data-field="start"]').value)
+            const end = toMin(phone.querySelector('[data-field="end"]').value)
+            if (end <= s) return alert('La fin doit être après le début.')
+            const p = { s, e: end }
+            if (el.dataset.index !== undefined) state.periods[Number(el.dataset.index)] = p
+            else state.periods.push(p)
+            state.periods.sort((x, y) => x.s - y.s)
+            state.sheet = null
+            break
+          }
+          case 'delete-period':
+            state.periods.splice(Number(el.dataset.index), 1)
+            state.sheet = null
+            break
+          case 'close':
+            state.sheet = null
+            break
+          case 'open-day':
+            state.sheet = { type: 'day', key: el.dataset.key }
+            break
+          case 'set-half': {
+            const k = el.dataset.key
+            const [y, mm, d] = k.split('-').map(Number)
+            const cur = [...(typesOf(y, mm - 1, d) || [null, null])]
+            cur[Number(el.dataset.half)] = el.dataset.type
+            if (!cur[0]) cur[0] = el.dataset.type
+            if (!cur[1]) cur[1] = el.dataset.type
+            state.overrides[k] = cur
+            break
+          }
+          case 'cal-prev':
+            shiftMonth(state.cal, -1)
+            break
+          case 'cal-next':
+            shiftMonth(state.cal, 1)
+            break
+          case 'cal-today':
+            state.cal = { y: TODAY.y, m: TODAY.m }
+            break
+          case 'bal-prev':
+            if (state.bal.m > 8 || state.bal.y > 2026) shiftMonth(state.bal, -1)
+            break
+          case 'bal-next':
+            if (state.bal.m < 11) shiftMonth(state.bal, 1)
+            break
+          case 'toggle-day':
+            state.settings.days[el.dataset.index] = !state.settings.days[el.dataset.index]
+            break
+          case 'switch':
+            state.settings[el.dataset.name] = !state.settings[el.dataset.name]
+            break
+          case 'zone':
+            state.settings.zone = el.dataset.zone
+            break
+          case 'theme':
+            state.themeChoice = el.dataset.theme
+            state.theme =
+              el.dataset.theme === 'system'
+                ? matchMedia('(prefers-color-scheme: dark)').matches
+                  ? 'dark'
+                  : 'light'
+                : el.dataset.theme
+            break
+        }
+        render()
+      })
+
+      document.addEventListener('change', (e) => {
+        const name = e.target.dataset.input
+        if (!name) return
+        state.settings[name] = Number(e.target.value) || state.settings[name]
+        render()
+      })
+
+      loadScenario('running')
+      render()
+      setInterval(tick, 1000)
+    </script>
+  </body>
+</html>
